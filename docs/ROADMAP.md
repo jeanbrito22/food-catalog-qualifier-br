@@ -3,7 +3,7 @@
 Uma etapa por vez. Ao terminar cada uma, rode `/fechar-etapa`: ele revisa, atualiza `COMO_FAZER.md`, `DIARIO.md` e o diagrama, marca o checklist, cria a tag `etapa-N` e faz o push. Depois, `/clear` antes da próxima etapa.
 
 ## Etapa 0 — Fundação
-- [ ] Ambiente virtual Python e `requirements.txt` (dbt-duckdb, sqlfluff, dbt-metricflow, python-dotenv, duckdb)
+- [x] Ambiente virtual Python e `requirements.txt` (dbt-duckdb, sqlfluff, dbt-metricflow, python-dotenv, duckdb)
 - [ ] `dbt init` com perfil apontando para `catalog.duckdb`
 - [ ] Conferir que o hook de commit automático funciona (fazer uma alteração e ver o commit em `git log --oneline`)
 - [ ] `dbt debug` rodando sem erro
