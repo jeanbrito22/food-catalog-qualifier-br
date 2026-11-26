@@ -11,7 +11,7 @@ Cada etapa do roadmap ganha uma seção com: pré-requisitos, comandos na ordem,
 
 ```powershell
 python -m venv .venv                          # cria o ambiente virtual (pule se a pasta já existir)
-.venv\Scriptsctivate                        # ativa; o prompt passa a mostrar (.venv)
+.venv\Scripts\activate                        # ativa; o prompt passa a mostrar (.venv)
 python -m pip install -r requirements.txt     # instala as dependências do projeto
 python -m pip check                           # confere conflitos
 dbt --version                                 # confere o dbt e o adaptador
