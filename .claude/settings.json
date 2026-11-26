@@ -1,0 +1,25 @@
+{
+  "model": "opusplan",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./data/raw/**)",
+      "Read(./target/**)",
+      "Read(./logs/**)",
+      "Bash(git push --force:*)",
+      "Bash(rm -rf:*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/auto-commit.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
