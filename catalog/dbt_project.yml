@@ -1,0 +1,36 @@
+
+# Name your project! Project names should contain only lowercase characters
+# and underscores. A good package name should reflect your organization's
+# name or the intended use of these models
+name: 'food_catalog'
+version: '1.0.0'
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'food_catalog'
+
+# These configurations specify where dbt should look for different types of files.
+# The `model-paths` config, for example, states that models in this project can be
+# found in the "models/" directory. You probably won't need to change these!
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+
+# Materialização padrão por camada (cada modelo pode sobrescrever com config()).
+models:
+  food_catalog:
+    # bronze e silver como view: sempre refletem a origem e não duplicam dados
+    bronze:
+      +materialized: view
+    silver:
+      +materialized: view
+    # gold como table: é o que as métricas consultam, então vale gravar o resultado
+    gold:
+      +materialized: table
