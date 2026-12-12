@@ -4,18 +4,21 @@ Uma etapa por vez. Ao terminar cada uma, rode `/fechar-etapa`: ele revisa, atual
 
 ## Etapa 0 — Fundação
 - [x] Ambiente virtual Python e `requirements.txt` (dbt-duckdb, sqlfluff, dbt-metricflow, python-dotenv, duckdb)
-- [ ] `dbt init` com perfil apontando para `catalog.duckdb`
+- [x] `dbt init` com perfil apontando para `catalog.duckdb`
 - [ ] Conferir que o hook de commit automático funciona (fazer uma alteração e ver o commit em `git log --oneline`)
-- [ ] `dbt debug` rodando sem erro
+- [x] `dbt debug` rodando sem erro
 - [ ] Primeiro diagrama `docs/diagrams/arquitetura.drawio.svg` com a arquitetura planejada (tudo tracejado)
 
 ## Etapa 1 — Dados de entrada
-- [ ] Baixar a amostra brasileira do Open Food Facts (skill `open-food-facts`)
+- [x] Baixar a amostra brasileira do Open Food Facts (skill `open-food-facts`)
 - [ ] Gerar os itens das lojas fictícias (skill `store-variations`)
 
-## Etapa 2 — Bronze
-- [ ] Sources declaradas no dbt apontando para os arquivos brutos
-- [ ] Modelos bronze como views, sem transformação
+## Etapa 2 — Bronze e staging
+A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `stg_<source>__<entidade>` ficam em `models/staging/`.
+- [x] Source do Open Food Facts declarada (`models/staging/sources.yml`)
+- [ ] Source das lojas fictícias declarada
+- [x] `stg_open_food_facts__produtos` como view, sem regra de negócio
+- [ ] `stg_<loja>__itens` (itens das lojas) como view, sem regra de negócio
 - [ ] Teste de freshness em `updated_at`
 
 ## Etapa 3 — Silver
