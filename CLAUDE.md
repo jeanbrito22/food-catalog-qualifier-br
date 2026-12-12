@@ -79,7 +79,9 @@ Conceitos centrais:
 data/raw/              dados baixados (fora do git)
 data/seeds/            amostras pequenas versionadas
 scripts/               ingestão e geração de dados (Python)
-models/bronze|silver|gold/
+models/staging/        silver: um modelo stg_ por source (+ sources.yml)
+models/intermediate/   silver: limpeza, junções e deduplicação (int_)
+models/marts/          gold: tabelas finais (dim_, fct_, map_)
 models/semantic/       semantic models e métricas do MetricFlow
 macros/                macros reutilizáveis (normalização de texto, validação de EAN, dedup)
 tests/                 testes customizados
@@ -92,11 +94,11 @@ docs/                  COMO_FAZER.md, DIARIO.md, ROADMAP.md, adr/, diagrams/ (dr
 - **Nomes:** `snake_case`. Prefixos dbt: `stg_` (silver de staging), `dim_`, `fct_`, `map_`, `int_` (intermediário).
 - **Código e nomes de colunas em inglês; documentação e explicações em português.**
 - **Todo modelo tem** descrição no `.yml`, descrição de cada coluna e pelo menos `unique` + `not_null` na chave.
-- **Modelos gold** usam `contract: enforced: true`.
+- **Modelos gold (`marts`)** usam `contract: enforced: true`.
 - **Configuração antes de código:** fontes, regras de limpeza e métricas em YAML. Uma nova categoria de produto
   deve exigir só um arquivo novo, não código novo.
 - **Lógica repetida vira macro** (depois de aparecer pela segunda vez).
-- **Materialização:** bronze e staging como `view`; gold como `table`; tabelas grandes como `incremental`
+- **Materialização:** `staging` e `intermediate` como `view`; `marts` como `table`; tabelas grandes como `incremental`
   (explique a estratégia escolhida num ADR).
 
 ## Comandos úteis
@@ -144,3 +146,16 @@ mf query --metrics nome_metrica --group-by dimensao
 ## Roadmap
 
 Ver `docs/ROADMAP.md`. Trabalhe sempre na próxima etapa não concluída e marque o checklist ao terminar.
+
+## Camadas de dados
+
+- **Bronze:** `data/raw/` (Parquet do jeito que chegou, fora do dbt).
+  No dbt, entra só como source, declarada em `models/staging/sources.yml`.
+- **Silver:**
+  - `models/staging/`: um modelo por source. Só renomeia colunas, acerta tipos e escolhe o idioma, sem regra de negócio. Prefixo `stg_`.
+  - `models/intermediate/`: limpeza e junções (deduplicação por `code`, padronização de marca e quantidade). Prefixo `int_`.
+- **Gold:** `models/marts/`: tabelas finais e métricas de qualidade do catálogo. Prefixos `fct_` e `dim_`.
+
+Regras:
+- Não criar pasta `bronze` dentro de `models/`.
+- Modelo nenhum lê de `data/raw/` direto: sempre via `source()`.

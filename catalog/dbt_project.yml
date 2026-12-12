@@ -26,11 +26,11 @@ clean-targets:         # directories to be removed by `dbt clean`
 # Materialização padrão por camada (cada modelo pode sobrescrever com config()).
 models:
   food_catalog:
-    # bronze e silver como view: sempre refletem a origem e não duplicam dados
-    bronze:
+    # silver (staging e intermediate) como view: sempre reflete a origem e não duplica dados
+    staging:
       +materialized: view
-    silver:
+    intermediate:
       +materialized: view
-    # gold como table: é o que as métricas consultam, então vale gravar o resultado
-    gold:
+    # gold (marts) como table: é o que as métricas consultam, então vale gravar o resultado
+    marts:
       +materialized: table
