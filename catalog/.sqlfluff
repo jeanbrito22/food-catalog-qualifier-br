@@ -1,0 +1,5 @@
+[sqlfluff]
+# Sem dialeto o sqlfluff nem roda; este é o do banco que usamos.
+dialect = duckdb
+# 120 em vez dos 80 padrão: os comentários explicam o "porquê" em português e ficam mais longos.
+max_line_length = 120

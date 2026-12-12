@@ -22,8 +22,14 @@ names as (
 
 renamed as (
 
+    -- Colunas simples primeiro e as calculadas depois (regra ST06 do sqlfluff).
     select
         code,
+        brands as brand,
+        quantity as quantity_raw,
+        categories_tags as category_tags,
+        countries_tags as country_tags,
+        lang as main_language_code,
 
         -- Prefere português; sem ele, usa o idioma principal. Quem não tem nenhum fica nulo:
         -- descartar esses produtos seria decisão de negócio, não de staging.
@@ -35,12 +41,6 @@ renamed as (
             when name_pt is not null then 'pt'
             when name_main is not null then 'main'
         end as product_name_lang,
-
-        brands as brand,
-        quantity as quantity_raw,
-        categories_tags as category_tags,
-        countries_tags as country_tags,
-        lang as main_language_code,
 
         -- O dado vem em segundos desde 1970. Convertido para timestamp, ganha o nome que a
         -- deduplicação vai usar para ficar com o registro mais recente.
