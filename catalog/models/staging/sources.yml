@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: open_food_facts
+    description: >
+      Open Food Facts (openfoodfacts.org, licença ODbL). É o gabarito do catálogo: produtos reais
+      com código de barras, a partir dos quais geramos as lojas fictícias.
+    meta:
+      # O dbt-duckdb lê o arquivo direto, sem copiar para o banco. O {name} vira o nome da tabela abaixo.
+      # O caminho é relativo à pasta de onde o dbt roda (catalog/), por isso o ../
+      external_location: "../data/raw/{name}.parquet"
+    tables:
+      - name: off_brasil
+        description: >
+          Amostra de produtos do Brasil baixada por scripts/baixar_off_brasil.py, do jeito que chegou
+          (sem transformação). Esta é a bronze: fica em data/raw/ e só entra no dbt por esta source.
+        columns:
+          - name: code
+            description: Código de barras (EAN/GTIN) como texto.
+          - name: product_name
+            description: Lista de pares idioma/texto com o nome do produto em cada idioma disponível.
+          - name: brands
+            description: Marcas, texto livre separado por vírgula.
+          - name: quantity
+            description: Quantidade como foi digitada (ex.:"2 L", "350g"). Ainda sem padronização.
+          - name: categories_tags
+            description: Lista de categorias no formato en:nome-da-categoria.
+          - name: countries_tags
+            description: Lista de países em que o produto é vendido, no formato en:pais.
+          - name: lang
+            description: Idioma principal do cadastro do produto.
+          - name: last_modified_t
+            description: Última modificação, em segundos desde 1970 (epoch Unix).

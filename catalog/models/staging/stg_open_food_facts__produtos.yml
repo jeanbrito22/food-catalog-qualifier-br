@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_open_food_facts__produtos
+    description: >
+      Produtos brasileiros do Open Food Facts com colunas renomeadas, tipos acertados e o nome escolhido
+      em um idioma. Sem regra de negócio: uma linha por linha da source.
+    columns:
+      - name: code
+        description: Código de barras (EAN/GTIN) como texto. Chave do produto no gabarito.
+        data_tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: Nome em português; se não houver, no idioma principal do cadastro. Nulo se o produto não tem nome.
+      - name: product_name_lang
+        description: >
+          De onde veio o nome: 'pt' (nome em português), 'main' (nome no idioma principal do cadastro,
+          usado quando não há português) ou nulo (produto sem nome). Serve para medir a cobertura em português.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pt', 'main']
+      - name: brand
+        description: Marcas, texto livre separado por vírgula, como chegou.
+      - name: quantity_raw
+        description: Quantidade como foi digitada (ex.:"2 L"), ainda sem padronização de unidade.
+      - name: category_tags
+        description: Lista de categorias no formato en:nome-da-categoria.
+      - name: country_tags
+        description: Lista de países em que o produto é vendido, no formato en:pais.
+      - name: main_language_code
+        description: Idioma principal do cadastro do produto.
+      - name: updated_at
+        description: Última modificação do cadastro no Open Food Facts, como timestamp.

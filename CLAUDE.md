@@ -92,6 +92,9 @@ docs/                  COMO_FAZER.md, DIARIO.md, ROADMAP.md, adr/, diagrams/ (dr
 ## Convenções
 
 - **Nomes:** `snake_case`. Prefixos dbt: `stg_` (silver de staging), `dim_`, `fct_`, `map_`, `int_` (intermediário).
+- **Nome dos modelos de staging:** `stg_<source>__<entidade>`, com **duplo underline** separando a source da entidade
+  (ex.: `stg_open_food_facts__produtos`). Dentro de cada parte, um underline só. A entidade é o que a linha representa
+  (produtos), nunca um filtro como o país: "Brasil" é recorte dos dados, não entidade.
 - **Código e nomes de colunas em inglês; documentação e explicações em português.**
 - **Todo modelo tem** descrição no `.yml`, descrição de cada coluna e pelo menos `unique` + `not_null` na chave.
 - **Modelos gold (`marts`)** usam `contract: enforced: true`.
