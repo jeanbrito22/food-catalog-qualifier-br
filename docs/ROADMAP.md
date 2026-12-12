@@ -5,9 +5,9 @@ Uma etapa por vez. Ao terminar cada uma, rode `/fechar-etapa`: ele revisa, atual
 ## Etapa 0 — Fundação
 - [x] Ambiente virtual Python e `requirements.txt` (dbt-duckdb, sqlfluff, dbt-metricflow, python-dotenv, duckdb)
 - [x] `dbt init` com perfil apontando para `catalog.duckdb`
-- [ ] Conferir que o hook de commit automático funciona (fazer uma alteração e ver o commit em `git log --oneline`)
+- [x] Conferir que o hook de commit automático funciona (fazer uma alteração e ver o commit em `git log --oneline`)
 - [x] `dbt debug` rodando sem erro
-- [ ] Primeiro diagrama `docs/diagrams/arquitetura.drawio.svg` com a arquitetura planejada (tudo tracejado)
+- [x] Primeiro diagrama `docs/diagrams/arquitetura.drawio.svg` com a arquitetura planejada (tracejado o que ainda não foi construído)
 
 ## Etapa 1 — Dados de entrada
 - [x] Baixar a amostra brasileira do Open Food Facts (skill `open-food-facts`)

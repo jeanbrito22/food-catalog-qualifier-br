@@ -59,6 +59,33 @@ No `dbt_project.yml`, cada pasta de `models/` recebe a materialização e a tag 
 (`staging` e `intermediate` = view + tag `silver`; `marts` = table + tag `gold`).
 `dbt ls --select tag:silver` lista o que pertence à camada.
 
+### Hook de commit automático
+
+O `.claude/hooks/auto-commit.sh` cria um commit local quando o Claude Code termina uma resposta com arquivos alterados.
+
+```bash
+git log --oneline -5      # procure por "chore(checkpoint): alterações automáticas"
+git show --stat <hash>    # mostra quais arquivos entraram no commit
+```
+
+**Erros comuns:**
+- O commit não aparece: abra o Claude Code na raiz deste repositório, e não em outra pasta.
+- Erro de `\r` ao rodar o script no Windows: ele precisa de fim de linha LF.
+
+### Diagrama de arquitetura
+
+1. No VS Code, instale a extensão "Draw.io Integration" (Henning Dieterichs).
+2. Abra `docs/diagrams/arquitetura.drawio.svg` (para começar do zero, crie um arquivo vazio com esse nome).
+3. Desenhe da esquerda para a direita, uma caixa por componente, com o nome real do modelo.
+4. Cores: bronze `#CD7F32`, silver `#C0C0C0`, gold `#FFD700`, semântica `#6C8EBF`, agente `#82B366`, fontes `#F5F5F5`.
+5. O que ainda não existe fica tracejado (painel de estilo → linha tracejada). Salve.
+
+![Arquitetura](diagrams/arquitetura.drawio.svg)
+
+Linha contínua é o que já roda: o download do Open Food Facts para Parquet e o staging que o lê via `source()`.
+O restante é o plano: os itens das lojas entram pela bronze, a silver limpa e deduplica, a gold liga cada item
+ao produto canônico, e o agente consulta só as métricas do MetricFlow.
+
 ## Etapa 1 — Dados de entrada
 
 ### Baixar a amostra do Open Food Facts
