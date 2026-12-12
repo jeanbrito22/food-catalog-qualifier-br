@@ -1,0 +1,7 @@
+food_catalog:            # mesmo nome do "profile" no dbt_project.yml
+  target: dev            # ambiente usado por padrão
+  outputs:
+    dev:
+      type: duckdb       # adaptador dbt-duckdb
+      path: catalog.duckdb   # arquivo do banco, ignorado pelo git
+      threads: 4         # quantos modelos podem rodar em paralelo
