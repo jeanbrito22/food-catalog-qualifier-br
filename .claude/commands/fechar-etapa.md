@@ -4,7 +4,7 @@ description: Fecha a etapa atual do roadmap: revisa, documenta, atualiza o diagr
 
 Feche a etapa atual do `docs/ROADMAP.md`, seguindo estes passos na ordem e explicando cada um ao Jean:
 
-1. **Verificação:** rode `dbt build` (se já existir projeto dbt) e `sqlfluff lint models/`. Se algo falhar, pare e mostre o erro.
+1. **Verificação:** entre em `catalog/` (`cd catalog`) e rode `dbt build` (se já existir projeto dbt) e `sqlfluff lint models/`. Se algo falhar, pare e mostre o erro.
 2. **Checklist:** marque os itens concluídos da etapa no `docs/ROADMAP.md`. Se faltar algum, liste e pergunte se deve fechar mesmo assim.
 3. **Documentação:** confira se `docs/COMO_FAZER.md` tem o passo a passo reproduzível da etapa e se `docs/DIARIO.md` tem a entrada da sessão. Complete o que faltar.
 4. **Diagrama:** use a skill `architecture-diagram` para atualizar `docs/diagrams/arquitetura.drawio.svg`.

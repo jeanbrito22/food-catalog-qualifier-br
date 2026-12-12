@@ -6,6 +6,8 @@
       "Read(./data/raw/**)",
       "Read(./target/**)",
       "Read(./logs/**)",
+      "Read(./catalog/target/**)",
+      "Read(./catalog/logs/**)",
       "Bash(git push --force:*)",
       "Bash(rm -rf:*)"
     ]

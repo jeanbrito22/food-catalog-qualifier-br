@@ -40,7 +40,7 @@ Por isso, em toda tarefa:
 ## Stack
 
 - **Python 3.11+** com ambiente virtual (`.venv`)
-- **DuckDB** como banco local (arquivo `catalog.duckdb`, fora do git)
+- **DuckDB** como banco local (arquivo `catalog/catalog.duckdb`, fora do git)
 - **dbt Core** com o adaptador `dbt-duckdb`
 - **MetricFlow** (dbt Semantic Layer local) para métricas
 - **sentence-transformers** (modelo multilíngue, roda local) para gerar embeddings dos nomes de produto
@@ -79,12 +79,13 @@ Conceitos centrais:
 data/raw/              dados baixados (fora do git)
 data/seeds/            amostras pequenas versionadas
 scripts/               ingestão e geração de dados (Python)
-models/staging/        silver: um modelo stg_ por source (+ sources.yml)
-models/intermediate/   silver: limpeza, junções e deduplicação (int_)
-models/marts/          gold: tabelas finais (dim_, fct_, map_)
-models/semantic/       semantic models e métricas do MetricFlow
-macros/                macros reutilizáveis (normalização de texto, validação de EAN, dedup)
-tests/                 testes customizados
+catalog/               projeto dbt: dbt_project.yml, profiles.yml e o banco catalog.duckdb (fora do git)
+catalog/models/staging/        silver: um modelo stg_ por source (+ sources.yml)
+catalog/models/intermediate/   silver: limpeza, junções e deduplicação (int_)
+catalog/models/marts/          gold: tabelas finais (dim_, fct_, map_)
+catalog/models/semantic/       semantic models e métricas do MetricFlow
+catalog/macros/        macros reutilizáveis (normalização de texto, validação de EAN, dedup)
+catalog/tests/         testes customizados
 agent/                 text-to-SQL
 docs/                  COMO_FAZER.md, DIARIO.md, ROADMAP.md, adr/, diagrams/ (draw.io)
 ```
@@ -109,10 +110,11 @@ docs/                  COMO_FAZER.md, DIARIO.md, ROADMAP.md, adr/, diagrams/ (dr
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cd catalog               # dbt, mf e sqlfluff rodam de dentro de catalog/ (é onde está o profiles.yml)
 dbt deps
 dbt build                 # roda modelos + testes
 dbt build -s +nome_modelo # só um modelo e o que vem antes dele
-sqlfluff lint models/
+sqlfluff lint models/   # de dentro de catalog/
 mf query --metrics nome_metrica --group-by dimensao
 ```
 
@@ -151,6 +153,8 @@ mf query --metrics nome_metrica --group-by dimensao
 Ver `docs/ROADMAP.md`. Trabalhe sempre na próxima etapa não concluída e marque o checklist ao terminar.
 
 ## Camadas de dados
+
+Os caminhos `models/...` desta seção são relativos a `catalog/`.
 
 - **Bronze:** `data/raw/` (Parquet do jeito que chegou, fora do dbt).
   No dbt, entra só como source, declarada em `models/staging/sources.yml`.
