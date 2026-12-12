@@ -23,14 +23,19 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "dbt_packages"
 
 
-# Materialização padrão por camada (cada modelo pode sobrescrever com config()).
+# Materialização e tag de camada por pasta (cada modelo pode sobrescrever com config()).
+# A camada medalhão (silver/gold) é marcada por tag, não pelo nome da pasta:
+# `dbt build --select tag:silver` roda a camada inteira, mesmo que as pastas mudem.
 models:
   food_catalog:
     # silver (staging e intermediate) como view: sempre reflete a origem e não duplica dados
     staging:
       +materialized: view
+      +tags: ["silver"]
     intermediate:
       +materialized: view
+      +tags: ["silver"]
     # gold (marts) como table: é o que as métricas consultam, então vale gravar o resultado
     marts:
       +materialized: table
+      +tags: ["gold"]

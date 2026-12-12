@@ -156,6 +156,10 @@ Ver `docs/ROADMAP.md`. Trabalhe sempre na próxima etapa não concluída e marqu
   - `models/intermediate/`: limpeza e junções (deduplicação por `code`, padronização de marca e quantidade). Prefixo `int_`.
 - **Gold:** `models/marts/`: tabelas finais e métricas de qualidade do catálogo. Prefixos `fct_` e `dim_`.
 
+A camada medalhão é marcada por **tag**, não por pasta. O `dbt_project.yml` põe `silver` em `staging/` e `intermediate/`
+e `gold` em `marts/`. Para rodar uma camada inteira, use a tag, sem depender do nome das pastas:
+`dbt build --select tag:silver` ou `dbt build --select tag:gold`. A bronze fica fora do dbt (`data/raw/`) e não tem tag.
+
 Regras:
 - Não criar pasta `bronze` dentro de `models/`.
 - Modelo nenhum lê de `data/raw/` direto: sempre via `source()`.
