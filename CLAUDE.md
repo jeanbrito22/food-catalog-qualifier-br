@@ -43,6 +43,8 @@ Por isso, em toda tarefa:
 - **DuckDB** como banco local (arquivo `catalog.duckdb`, fora do git)
 - **dbt Core** com o adaptador `dbt-duckdb`
 - **MetricFlow** (dbt Semantic Layer local) para métricas
+- **sentence-transformers** (modelo multilíngue, roda local) para gerar embeddings dos nomes de produto
+- **Extensão `vss` do DuckDB** para busca de vizinhos mais próximos entre os embeddings
 - **SQLFluff** para lint de SQL
 - **GitHub Actions** para CI
 - Dados: **Open Food Facts** (licença ODbL, ver skill `open-food-facts`)
@@ -63,9 +65,10 @@ agente   → text-to-SQL que escolhe métricas e chama o MetricFlow, sem SQL liv
 
 Conceitos centrais:
 - **Produto canônico:** um ID estável por produto real. Quase nunca muda.
-- **Tabela de mapeamento:** liga cada item de loja ao produto canônico, com `match_method` (ean, similarity, llm, manual),
+- **Tabela de mapeamento:** liga cada item de loja ao produto canônico, com `match_method` (ean, similarity, embedding, llm, manual),
   `match_score` e datas de validade. É o que muda quando um match é corrigido. **ID estável, mapeamento versionado.**
-- **Funil de match por custo:** EAN exato primeiro → similaridade de texto → LLM só para os casos difíceis.
+- **Funil de match por custo:** EAN exato primeiro → similaridade de texto → embeddings (busca vetorial) → LLM só no que sobrar.
+  Cada degrau mais caro só vê o que o anterior não resolveu (ver `docs/adr/0001-embeddings-no-funil-de-match.md`).
 
 ## Estrutura de pastas
 

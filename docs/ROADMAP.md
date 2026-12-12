@@ -27,6 +27,9 @@ Uma etapa por vez. Ao terminar cada uma, rode `/fechar-etapa`: ele revisa, atual
 - [ ] `dim_produto_canonico` (a partir do gabarito)
 - [ ] `map_item_loja_produto` com `match_method`, `match_score` e validade
 - [ ] Match por EAN e por similaridade de texto
+- [ ] Embeddings dos nomes normalizados com modelo local (sentence-transformers, multilíngue)
+- [ ] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
+- [ ] Comparar precisão: similaridade de texto vs embeddings, contra o gabarito
 - [ ] `fct_itens_loja` com preço por loja
 - [ ] Contratos (`contract: enforced: true`) nos modelos gold
 - [ ] Avaliação: precisão do match comparando com o gabarito
