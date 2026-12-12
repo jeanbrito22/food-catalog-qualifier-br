@@ -84,7 +84,7 @@ git show --stat <hash>    # mostra quais arquivos entraram no commit
 
 Linha contínua é o que já roda: o download do Open Food Facts para Parquet e o staging que o lê via `source()`.
 O restante é o plano: os itens das lojas entram pela bronze, a silver limpa e deduplica, a gold liga cada item
-ao produto canônico, e o agente consulta só as métricas do MetricFlow.
+ao produto canônico, e o agente consulta só as métricas do MetricFlow. A seta "avaliação do match" mostra que o gabarito também serve para medir a precisão do mapeamento.
 
 ## Etapa 1 — Dados de entrada
 
