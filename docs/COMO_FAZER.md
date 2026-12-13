@@ -346,3 +346,47 @@ Esperado no `mover_issue.sh`: `Issue #14 -> Fazendo`. O backlog leva alguns minu
 
 **Mini-exercício:** crie uma issue avulsa (`gh issue create`), leve-a pelas três colunas com o `mover_issue.sh`
 e feche com `gh issue close <número> --reason "not planned"`.
+
+## Etapa 3 — Silver (camada intermediate)
+
+**Pré-requisitos:** Etapa 2 concluída e `.venv` ativado. Comandos de dentro de `catalog/`.
+
+### 1. Ordem do que foi construído
+1. Macros em `catalog/macros/`: `normalize_text`, `parse_quantity_value` / `parse_quantity_unit`, `is_valid_gtin`.
+2. `int_lojas__itens_deduplicados`: um envio por `store_id` + `store_item_id`, o de `updated_at` mais recente.
+3. `int_lojas__itens` e `int_open_food_facts__produtos`: aplicam as macros dos dois lados.
+4. Testes: genéricos e unit tests nos `.yml`, teste customizado em `catalog/tests/`.
+
+### 2. Experimentar uma macro sem criar modelo
+```bash
+dbt show --inline "select {{ normalize_text(\"'PIRAQUÊ c/ Limão!'\") }} as txt"
+dbt compile --select int_lojas__itens   # mostra o SQL que as macros geram
+```
+Esperado no primeiro: `piraque c limao`. O `dbt show` roda a consulta sem gravar nada.
+
+### 3. Construir e testar
+```bash
+dbt build --select tag:silver          # modelos + data tests + unit tests
+dbt test --select test_type:unit       # só os unit tests
+sqlfluff lint models/ tests
+```
+Esperado: `ERROR=0` no dbt e `All Finished!` sem violações no lint.
+
+### 4. Conferir o resultado
+```bash
+dbt show --inline "select ean_status, count(*) as n from {{ ref('int_lojas__itens') }} group by 1"
+```
+Com os dados atuais: `valid` 917, `missing` 410, `invalid` 41 (1.368 itens; 1.329 com quantidade lida).
+
+**Erros comuns:**
+- `Undefined jinja template variable` no `sqlfluff`: falta `load_macros_from_path = macros` no `catalog/.sqlfluff`.
+- `unit_test` falha ao montar a entrada: a view de origem precisa existir; rode `dbt build`, não só `dbt test`.
+- `Query produces an unknown number of result columns` (AM04): liste as colunas no `select` final.
+
+**Mini-exercício:** faça `parse_quantity_value` aceitar `oz` (1 oz = 28,35 g) só quando for a única unidade.
+Primeiro acrescente a linha no unit test, veja falhar, depois altere as macros até passar.
+
+### 5. Atualizar o diagrama
+Abra `docs/diagrams/arquitetura.drawio.svg` no VS Code (extensão "Draw.io Integration") e edite as caixas.
+Na Etapa 3, a caixa `int_` virou três: os itens das lojas passam por deduplicação e depois limpeza, e o
+Open Food Facts passa pela mesma limpeza. As duas saídas limpas alimentam a gold, ainda tracejada.

@@ -84,3 +84,19 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 - **Project:** quadro que organiza issues; o campo `Status` define a coluna.
 - **API REST e GraphQL:** quando o `gh` não tem comando, `gh api` chama a API direto.
 - **Idempotência:** rodar o script de novo não duplica nada.
+
+## 2026-12-13 — Etapa 3 (silver)
+
+**O que foi feito**
+- Macros de texto, quantidade e dígito verificador; deduplicação; limpeza das lojas e do Open Food Facts.
+- Resultado: 1.368 itens; EAN válido em 917, ausente em 410, inválido em 41; quantidade lida em 97%.
+
+**Conceitos novos**
+- **Macro:** função em Jinja que gera SQL; a regra fica em um lugar só.
+- **Função de janela (`row_number`):** numera linhas dentro de um grupo sem juntá-las.
+- **Unit test × data test:** o primeiro testa a lógica com dados inventados; o segundo, os dados reais.
+- **Teste singular:** um `select` que devolve as linhas erradas; zero linhas significa que passou.
+- **GTIN:** família de códigos de barras (8 a 14 dígitos) da qual o EAN faz parte.
+
+**Dúvidas que ficaram**
+- Vale ler `oz` e quantidades compostas? Medir na Etapa 4 se isso atrapalha o match.
