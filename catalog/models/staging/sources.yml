@@ -32,6 +32,25 @@ sources:
           - name: last_modified_t
             description: Última modificação, em segundos desde 1970 (epoch Unix).
 
+  # Derivado, não é dado de entrada: scripts/gerar_embeddings.py lê a silver e a dimensão e grava o arquivo.
+  - name: embeddings
+    description: Vetores dos nomes de produto, gerados por um modelo local.
+    meta:
+      external_location: "../data/raw/{name}.parquet"
+    tables:
+      - name: name_embeddings
+        description: Um vetor por texto distinto (nome, e nome com marca) dos itens e do catálogo.
+        columns:
+          - name: text
+            description: Texto normalizado que foi transformado em vetor.
+            data_tests:
+              - unique
+              - not_null
+          - name: embedding
+            description: Vetor de 384 números, com tamanho 1.
+            data_tests:
+              - not_null
+
   # Uma source só para todas as lojas: elas chegam no mesmo arquivo, separadas por store_id,
   # então uma loja nova não exige código. O gabarito (store_items_truth) NÃO é declarado de propósito:
   # sem source, nenhum modelo do pipeline tem como usá-lo para fazer o match.

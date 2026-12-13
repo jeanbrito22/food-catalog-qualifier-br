@@ -1,0 +1,5 @@
+# Modelo que transforma nomes em vetores (roda local, sem custo por chamada).
+model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+# Versão fixada (commit no Hugging Face): outro modelo ou outra versão muda todos os vetores,
+# e os limiares calibrados deixam de valer.
+revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
