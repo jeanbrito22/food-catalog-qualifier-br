@@ -104,11 +104,9 @@ python scripts/render_diagram.py
 
 ![Arquitetura](diagrams/arquitetura.drawio.svg)
 
-Linha contínua é o que já roda: o download do Open Food Facts para Parquet, o gerador, que a partir dele cria o
-`store_items.parquet`, o data contract que valida esse arquivo e os dois modelos de staging, que leem via `source()`.
-O restante é o plano: a silver limpa e deduplica, a gold liga cada item
-ao produto canônico, e o agente consulta só as métricas do MetricFlow. A seta "avaliação do match" mostra que o
-`store_items_truth.parquet`, criado pelo gerador, serve só para medir a precisão do mapeamento.
+Linha contínua é o que já roda: a ingestão, a silver, a `dim_produto_canonico`, os degraus de código de barras
+e de texto do match e o `scripts/avaliar_match.py`, o único que lê o gabarito. Tracejado é o plano: embeddings,
+`map_item_loja_produto`, `fct_itens_loja`, métricas e agente.
 
 ## Etapa 1 — Dados de entrada
 
