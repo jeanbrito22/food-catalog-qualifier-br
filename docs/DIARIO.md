@@ -28,3 +28,25 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 **Dúvidas que ficaram**
 - Por que o hook de commit automático não disparou nesta sessão? Suspeita: a sessão do Claude Code começou em outra pasta. Depois ele disparou (commit `e1656cc`).
 - 34% dos produtos não têm nome em português. O que fazer com eles na `intermediate`: fallback ou descartar?
+
+## 2026-12-13 — Etapa 1 (dados de entrada)
+
+**O que foi feito**
+- Sorteei 200 produtos do gabarito e o sortimento de 10 lojas, com semente fixa.
+- Gerei nome, marca e quantidade de 1.368 itens com o `claude -p` (modelo `haiku`), com o resultado versionado.
+- Acrescentei a bagunça em Python (EAN ausente ou errado, maiúsculas, erro de digitação, marca vazia, atraso, duplicados).
+- Separei a resposta certa em `store_items_truth.parquet` e congelei a amostra do Open Food Facts em `data/seeds/` (ADR 0003).
+- Testei `missing_ean: 0.50` e voltei para 0.30.
+
+**Conceitos novos**
+- **Ground truth (gabarito):** a resposta certa, usada só para medir o resultado.
+- **Vazamento de dados:** o pipeline enxergar a resposta e a precisão medida ficar falsamente alta.
+- **Semente aleatória:** permite repetir um sorteio, desde que a entrada e a ordem sejam as mesmas.
+- **Dígito verificador do EAN:** trocar um único dígito de um EAN-13 válido sempre o invalida.
+- **LLM e reprodutibilidade:** a resposta muda a cada chamada, então o que se reproduz é o arquivo salvo.
+- **System prompt × entrada:** as instruções fixas ficam separadas dos dados de cada chamada.
+- **JSON Lines (`.jsonl`):** um objeto por linha; dá para acrescentar sem reescrever o arquivo.
+- **PATH:** lista de pastas onde o terminal procura os programas.
+
+**Dúvidas que ficaram**
+- 290 nomes (21%) saíram iguais ao original. Vale um prompt mais agressivo se o match da Etapa 4 ficar fácil demais?

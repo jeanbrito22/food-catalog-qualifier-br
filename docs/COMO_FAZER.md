@@ -82,13 +82,31 @@ git show --stat <hash>    # mostra quais arquivos entraram no commit
 
 ![Arquitetura](diagrams/arquitetura.drawio.svg)
 
-Linha contínua é o que já roda: o download do Open Food Facts para Parquet e o staging que o lê via `source()`.
-O restante é o plano: os itens das lojas entram pela bronze, a silver limpa e deduplica, a gold liga cada item
-ao produto canônico, e o agente consulta só as métricas do MetricFlow. A seta "avaliação do match" mostra que o gabarito também serve para medir a precisão do mapeamento.
+Linha contínua é o que já roda: o download do Open Food Facts para Parquet, o staging que o lê via `source()` e o
+gerador, que a partir desse Parquet cria o `store_items.parquet`.
+O restante é o plano: os itens das lojas entram no dbt como source, a silver limpa e deduplica, a gold liga cada item
+ao produto canônico, e o agente consulta só as métricas do MetricFlow. A seta "avaliação do match" mostra que o
+`store_items_truth.parquet`, criado pelo gerador, serve só para medir a precisão do mapeamento.
 
 ## Etapa 1 — Dados de entrada
 
+### Caminho curto: reproduzir os mesmos dados
+
+Não baixa nada e não chama o LLM. Pré-requisito: o ambiente da Etapa 0. Na raiz, em PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force data\raw | Out-Null             # cria data/raw se não existir
+Copy-Item data\seeds\off_brasil.parquet data\raw\off_brasil.parquet   # restaura o catálogo de referência
+python scripts/generate_store_items.py                                # gera os itens das lojas e o gabarito
+```
+
+**Saída esperada:** 10 lojas, `Itens distintos: 1368 | linhas com duplicados: 1395`, EAN ausente 30,0% e EAN errado 3,1%.
+
+As seções abaixo explicam como os arquivos versionados foram criados.
+
 ### Baixar a amostra do Open Food Facts
+
+Atenção: um novo download pode trazer outros produtos (a base muda e o `LIMIT` não tem ordem).
 
 O script lê o Parquet do Hugging Face com DuckDB, filtra o Brasil na consulta e salva em `data/raw/` (fora do Git).
 
@@ -132,3 +150,72 @@ select code, count(*) from 'data/raw/off_brasil.parquet' group by code having co
 **Erros comuns:**
 - `False is not of type 'string'` no `sources.yml`: o YAML leu o nome `off` como o booleano `false`. Evite `off`, `on`, `yes` e `no` como nomes.
 - `No files found` na source: o dbt foi rodado fora de `catalog/`, e o caminho relativo não bate.
+
+### Conferir o gabarito e congelar a cópia
+
+Para escolher o critério dos produtos base, contamos quantos têm todos os campos:
+
+```powershell
+@'
+import duckdb
+duckdb.sql("""
+    select
+        count(*) as total,
+        count(*) filter (where len(product_name) > 0 and brands <> '' and quantity <> ''
+                         and regexp_full_match(code, '[0-9]{13}')) as completos
+    from 'data/raw/off_brasil.parquet'
+""").show()
+'@ | python -
+Copy-Item data\raw\off_brasil.parquet data\seeds\off_brasil.parquet   # só ao trocar a amostra de propósito
+```
+
+**Saída esperada:** `total` 2000 e `completos` 1365.
+
+### Instalar o Claude Code no terminal (só para gerar os nomes de novo)
+
+```powershell
+irm https://claude.ai/install.ps1 | iex          # instalador oficial
+$pasta = "$env:USERPROFILE\.local\bin"
+$atual = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$atual;$pasta", "User")   # rode uma vez só
+```
+
+Feche e abra o VS Code, rode `claude` para fazer o login e teste:
+
+```powershell
+claude -p "Responda apenas: ok" --model haiku    # deve responder ok
+```
+
+Se houver uma variável `ANTHROPIC_API_KEY`, o `claude` pode cobrar pela API em vez de usar a assinatura.
+
+### Gerar os nomes das lojas com o LLM
+
+Só é necessário se mudar os produtos ou o sortimento: o resultado já está em `data/seeds/store_llm_names.jsonl`.
+O script pede apenas os pares produto + loja que ainda não estão no arquivo.
+
+```powershell
+python scripts/generate_llm_names.py --test    # 3 produtos, mostra na tela e não grava
+python scripts/generate_llm_names.py           # gera o que falta (do zero: 10 chamadas)
+```
+
+**Saída esperada:** `Lote 1/10: ... itens salvos` até `10/10`. Sem nada faltando: `Chamadas a fazer: 0`.
+O texto muda a cada geração, então o arquivo gerado do zero não será igual ao versionado.
+
+### Como o gerador funciona
+
+| Arquivo | Lê | Grava |
+|---|---|---|
+| `scripts/config/store_items.yml` | (configuração: semente, tamanhos, proporções) | |
+| `scripts/prompts/store_names.md` | (instruções ao Claude) | |
+| `scripts/generate_llm_names.py` | catálogo, configuração e prompt | `data/seeds/store_llm_names.jsonl` |
+| `scripts/generate_store_items.py` | `.jsonl` e configuração | `data/raw/store_items.parquet` e `store_items_truth.parquet` |
+
+O `store_items_truth.parquet` é a resposta certa: só a avaliação do match pode lê-lo.
+Para testar uma proporção, mude o `.yml` e rode só o `generate_store_items.py`.
+
+**Erros comuns:**
+- `Comando 'claude' não encontrado`: veja a instalação acima.
+- `Lote N falhou duas vezes`: rode de novo; os lotes já salvos são mantidos.
+- `Falta data/seeds/store_llm_names.jsonl`: restaure o arquivo com `git checkout -- data/seeds`.
+- `No files found` para `off_brasil.parquet`: restaure a cópia (caminho curto acima).
+- Acentos estranhos no terminal do Windows: rode `$env:PYTHONUTF8 = "1"` antes do script.
