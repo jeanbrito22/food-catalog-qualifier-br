@@ -82,9 +82,9 @@ git show --stat <hash>    # mostra quais arquivos entraram no commit
 
 ![Arquitetura](diagrams/arquitetura.drawio.svg)
 
-Linha contínua é o que já roda: o download do Open Food Facts para Parquet, o staging que o lê via `source()` e o
-gerador, que a partir desse Parquet cria o `store_items.parquet`.
-O restante é o plano: os itens das lojas entram no dbt como source, a silver limpa e deduplica, a gold liga cada item
+Linha contínua é o que já roda: o download do Open Food Facts para Parquet, o gerador, que a partir dele cria o
+`store_items.parquet`, o data contract que valida esse arquivo e os dois modelos de staging, que leem via `source()`.
+O restante é o plano: a silver limpa e deduplica, a gold liga cada item
 ao produto canônico, e o agente consulta só as métricas do MetricFlow. A seta "avaliação do match" mostra que o
 `store_items_truth.parquet`, criado pelo gerador, serve só para medir a precisão do mapeamento.
 
@@ -219,3 +219,65 @@ Para testar uma proporção, mude o `.yml` e rode só o `generate_store_items.py
 - `Falta data/seeds/store_llm_names.jsonl`: restaure o arquivo com `git checkout -- data/seeds`.
 - `No files found` para `off_brasil.parquet`: restaure a cópia (caminho curto acima).
 - Acentos estranhos no terminal do Windows: rode `$env:PYTHONUTF8 = "1"` antes do script.
+
+## Etapa 2 — Bronze e staging
+
+Pré-requisitos: o ambiente da Etapa 0 (rode `python -m pip install -r requirements.txt` de novo, para instalar a
+Data Contract CLI) e os arquivos da Etapa 1 em `data/raw/`. Comandos em PowerShell, com o `.venv` ativado.
+
+A ordem é: **contrato → build → freshness**. O contrato confere o arquivo antes de o dbt ler.
+
+### 1. Validar o data contract (na raiz)
+
+```powershell
+$env:PYTHONUTF8 = "1"                                      # evita erro de acento no terminal do Windows
+datacontract test contracts/store_items.odcs.yaml
+echo $LASTEXITCODE                                         # 0 = aprovado, 1 = reprovado
+```
+
+**Saída esperada:** todas as checagens `passed`, menos 8 `warning` de tipo em Parquet, e código de saída 0.
+O porquê dos avisos está no [ADR 0004](adr/0004-data-contract-na-entrada.md).
+
+Para ver o contrato reprovar, copie-o para uma pasta temporária, troque o caminho do Parquet (**nos dois lugares**)
+por um arquivo com erro e rode `datacontract test` na cópia. Um arquivo com o EAN como número se cria assim:
+
+```powershell
+python -c "import duckdb; duckdb.sql('''copy (select 's1' store_id, 'i1' store_item_id, 'x' raw_name, 'x' raw_brand, '2L' raw_quantity, 123 raw_ean, 1.5::decimal(10,2) price, now()::timestamp updated_at) to 'ean_numero.parquet' (format parquet)''')"
+```
+
+### 2. Construir a silver (dentro de `catalog/`)
+
+```powershell
+cd catalog
+dbt build --select tag:silver      # cria as views de staging e roda os testes
+sqlfluff lint models/              # confere o estilo do SQL
+```
+
+**Saída esperada:** `Done. PASS=9 WARN=0 ERROR=0` e o lint terminando sem violações.
+
+O `stg_lojas__itens` é um modelo só para as 10 lojas (elas chegam no mesmo arquivo). Ele não deduplica: por isso o
+teste `unique` é sobre `store_id` + `store_item_id` + `updated_at`. O `store_items_truth.parquet` não tem source
+de propósito.
+
+### 3. Conferir o freshness (dentro de `catalog/`)
+
+```powershell
+dbt source freshness --select source:lojas
+```
+
+Compara o maior `updated_at` com a hora atual: avisa depois de 24h e falha depois de 48h. O `dbt build` **não** roda
+essa checagem.
+
+**Se der `ERROR STALE`**, os dados estão velhos, o que é esperado em dados gerados. Para renovar:
+
+1. Em `scripts/config/store_items.yml`, ponha a data de hoje em `load_datetime` (ex.: `"2026-12-13T00:00:00"`).
+2. Na raiz: `python scripts/generate_store_items.py` (não chama o LLM; com a mesma semente, só o `updated_at` muda).
+3. Em `catalog/`: rode o `dbt source freshness` de novo. Esperado: `PASS` (ou `WARN` perto do fim do dia).
+
+**Erros comuns:**
+- `datacontract` não reconhecido: o `.venv` não está ativado ou faltou o `pip install`.
+- `UnicodeEncodeError` no `datacontract`: faltou o `$env:PYTHONUTF8 = "1"`.
+- `No files found` no contrato: ele roda da raiz. No dbt: ele roda de `catalog/`.
+- `Conversion Error` no contrato: há um valor que não converte para o tipo declarado (ex.: `price` = "abc").
+- `custom_sql(store_items) was N, expected = 0`: N colunas vieram com outro tipo. Para saber quais, rode em Python
+  `duckdb.sql("describe select * from 'data/raw/store_items.parquet'").show()`.

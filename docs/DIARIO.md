@@ -50,3 +50,23 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 
 **Dúvidas que ficaram**
 - 290 nomes (21%) saíram iguais ao original. Vale um prompt mais agressivo se o match da Etapa 4 ficar fácil demais?
+
+## 2026-12-13 — Etapa 2 (bronze e staging)
+
+**O que foi feito**
+- Data contract dos itens das lojas (ODCS), verificado pela Data Contract CLI (ADR 0004).
+- Source `lojas` e o modelo `stg_lojas__itens`, um só para as 10 lojas.
+- Freshness em `updated_at` (aviso em 24h, erro em 48h). Com dados de 01/12, deu `ERROR STALE`, como esperado.
+- Testei o contrato com arquivos quebrados e descobri que ele deixava passar tipos errados; resolvi com uma regra SQL.
+
+**Conceitos novos**
+- **Data contract:** acordo escrito sobre o formato dos dados, verificado antes de o pipeline ler.
+- **ODCS:** padrão aberto em YAML para escrever o contrato.
+- **Contrato × teste dbt:** o contrato barra a entrada; o teste confere o que o dbt construiu.
+- **Conversão de tipo (cast):** transformar o valor para outro tipo. Se a ferramenta converte antes de checar, esconde o erro.
+- **Teste negativo:** quebrar o dado de propósito para provar que a checagem reprova. Um "passou" sozinho não prova isso.
+- **Source freshness:** mede a idade do dado mais recente.
+- **Código de saída:** número que o comando devolve (0 = sucesso); é o que a CI olha.
+
+**Dúvidas que ficaram**
+- Como manter o freshness na CI, se os dados gerados envelhecem? Decidir na Etapa 7.

@@ -26,6 +26,20 @@ schema:
   - name: store_items
     physicalType: file
     description: Uma linha por item enviado por uma loja. A mesma loja pode reenviar o mesmo item.
+    quality:
+      # A CLI converte o Parquet para os tipos declarados abaixo ANTES de checar, então um EAN gravado
+      # como número passaria, já sem os zeros à esquerda. Esta regra lê o tipo original do arquivo.
+      # O caminho repete o de servers.path: se mudar um, mude o outro.
+      - type: sql
+        description: As colunas chegam no arquivo com o tipo combinado
+        query: |
+          select count(*)
+          from (describe select * from read_parquet('data/raw/store_items.parquet'))
+          where (column_name in ('store_id', 'store_item_id', 'raw_name', 'raw_brand', 'raw_quantity', 'raw_ean')
+                 and column_type <> 'VARCHAR')
+             or (column_name = 'price' and column_type not like 'DECIMAL%' and column_type <> 'DOUBLE')
+             or (column_name = 'updated_at' and column_type not like 'TIMESTAMP%')
+        mustBe: 0
     properties:
       - name: store_id
         logicalType: string
