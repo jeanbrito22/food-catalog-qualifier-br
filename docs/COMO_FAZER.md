@@ -383,10 +383,10 @@ Com os dados atuais: `valid` 917, `missing` 410, `invalid` 41 (1.368 itens; 1.32
 - `unit_test` falha ao montar a entrada: a view de origem precisa existir; rode `dbt build`, não só `dbt test`.
 - `Query produces an unknown number of result columns` (AM04): liste as colunas no `select` final.
 
-**Mini-exercício:** faça `parse_quantity_value` aceitar `oz` (1 oz = 28,35 g) só quando for a única unidade.
-Primeiro acrescente a linha no unit test, veja falhar, depois altere as macros até passar.
-
 ### 5. Atualizar o diagrama
 Abra `docs/diagrams/arquitetura.drawio.svg` no VS Code (extensão "Draw.io Integration") e edite as caixas.
 Na Etapa 3, a caixa `int_` virou três: os itens das lojas passam por deduplicação e depois limpeza, e o
 Open Food Facts passa pela mesma limpeza. As duas saídas limpas alimentam a gold, ainda tracejada.
+
+**Mini-exercício:** faça `parse_quantity_value` aceitar `oz` (1 oz = 28,35 g) só quando for a única unidade.
+Primeiro acrescente a linha no unit test, veja falhar, depois altere as macros até passar.
