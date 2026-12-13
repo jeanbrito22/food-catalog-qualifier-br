@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: int_match__ean
+    description: >
+      Itens das lojas ligados ao produto canônico pelo código de barras. Só entram os itens que casaram.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja. Único junto com store_id.
+        data_tests:
+          - not_null
+      - name: product_id
+        description: ID do produto canônico.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_produto_canonico')
+                field: product_id
+      - name: match_method
+        description: Sempre "ean" neste modelo.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["ean"]
+      - name: match_score
+        description: Sempre 1.0, porque o código é igual.
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: match_by_ean_only_when_code_exists_in_catalog
+    description: Casa o código presente no catálogo; item sem código ou com código desconhecido fica de fora.
+    model: int_match__ean
+    given:
+      - input: ref('int_lojas__itens')
+        rows:
+          - {store_id: s1, store_item_id: a, ean: "7896066305769"}
+          - {store_id: s1, store_item_id: b, ean: null}
+          - {store_id: s1, store_item_id: c, ean: "7891000100103"}
+      - input: ref('dim_produto_canonico')
+        rows:
+          - {product_id: p1, ean: "7896066305769"}
+    expect:
+      rows:
+        - {store_id: s1, store_item_id: a, product_id: p1, match_method: ean, match_score: 1.0}

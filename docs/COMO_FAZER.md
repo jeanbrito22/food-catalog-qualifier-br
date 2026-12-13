@@ -442,3 +442,25 @@ renumera os produtos.
 dimensão compartilham o mesmo `product_name_normalized` e `quantity_value`. Pense no que isso causa no match
 por texto. Feche com `.quit`.
 
+### 2. Match por código de barras (`int_match__ean`)
+
+Dentro de `catalog/`:
+
+```bash
+dbt build -s +int_match__ean
+```
+
+- Constrói a silver, a `dim_produto_canonico` e o modelo de match, e roda os testes de todos.
+- Saída esperada: `Done. PASS=46 WARN=0 ERROR=0`.
+- Dos 1.368 itens, 917 têm código válido (410 sem código e 41 com código errado) e 915 casam.
+- Os 2 que não casam são um produto com nome só em coreano: a normalização apaga o nome e a dimensão o exclui.
+
+O modelo lê a `dim_produto_canonico` (gold). Por isso, num banco novo, `dbt build --select tag:silver`
+sozinho falha nele. Use `dbt build` ou `dbt build -s +int_match__ean`.
+
+Para ver o resultado: `duckdb -readonly catalog.duckdb`, depois
+`select * from int_match__ean limit 20;` e `.quit`.
+
+**Mini-exercício:** escreva uma consulta que liste, por loja, a porcentagem de itens que casaram por código
+(um `left join` de `int_lojas__itens` com `int_match__ean`).
+
