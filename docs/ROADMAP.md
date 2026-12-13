@@ -11,7 +11,7 @@ Uma etapa por vez. Ao terminar cada uma, rode `/fechar-etapa`: ele revisa, atual
 
 ## Etapa 1 — Dados de entrada
 - [x] Baixar a amostra brasileira do Open Food Facts (skill `open-food-facts`)
-- [ ] Gerar os itens das lojas fictícias (skill `store-variations`)
+- [x] Gerar os itens das lojas fictícias (skill `store-variations`)
 
 ## Etapa 2 — Bronze e staging
 A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `stg_<source>__<entidade>` ficam em `models/staging/`.
