@@ -25,7 +25,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 ## Etapa 3 — Silver
 - [x] Macros: normalizar texto, padronizar unidades, validar dígito verificador do EAN
 - [x] Deduplicação por `store_id` + `store_item_id`, mantendo o `updated_at` mais recente
-- [ ] Testes genéricos e um teste customizado
+- [x] Testes genéricos e um teste customizado
 
 ## Etapa 4 — Gold
 - [ ] `dim_produto_canonico` (a partir do gabarito)

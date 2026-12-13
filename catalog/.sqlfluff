@@ -3,3 +3,7 @@
 dialect = duckdb
 # 120 em vez dos 80 padrão: os comentários explicam o "porquê" em português e ficam mais longos.
 max_line_length = 120
+
+[sqlfluff:templater:jinja]
+# O sqlfluff renderiza o Jinja sozinho, sem o dbt: sem isto ele não conhece as macros do projeto.
+load_macros_from_path = macros

@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int_open_food_facts__produtos
+    description: >
+      Produtos do Open Food Facts, um por código, com as mesmas regras de limpeza dos itens das lojas.
+    columns:
+      - name: code
+        description: Código de barras do produto, como está no Open Food Facts.
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name_raw
+        description: Nome original (português ou idioma principal).
+      - name: product_name
+        description: Nome normalizado.
+      - name: brand_raw
+        description: Marcas como vieram, separadas por vírgula.
+      - name: brand
+        description: Primeira marca, normalizada.
+      - name: quantity_raw
+        description: Quantidade em texto livre.
+      - name: quantity_value
+        description: Quantidade na unidade base. Nula em formato composto ou sem unidade.
+      - name: quantity_unit
+        description: Unidade base (g, ml ou un).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["g", "ml", "un"]
+      - name: is_valid_code
+        description: Se o código passa no dígito verificador. Códigos inválidos não são descartados.
+        data_tests:
+          - not_null
+      - name: category_tags
+        description: Categorias do Open Food Facts.
+      - name: updated_at
+        description: Data e hora da última edição na base.

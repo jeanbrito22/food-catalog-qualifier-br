@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: int_lojas__itens
+    description: >
+      Itens das lojas sem duplicados, com texto, quantidade e código de barras padronizados. É a
+      entrada do match na gold. Erros de digitação continuam aqui de propósito.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja. Único junto com store_id.
+        data_tests:
+          - not_null
+      - name: item_name_raw
+        description: Nome como a loja cadastrou.
+      - name: item_name
+        description: Nome em minúsculas, sem acentos nem pontuação.
+      - name: brand_raw
+        description: Marca como a loja escreveu.
+      - name: brand
+        description: Marca normalizada. Nula quando a loja não informou.
+      - name: quantity_raw
+        description: Quantidade em texto livre.
+      - name: quantity_value
+        description: Quantidade na unidade base. Nula em formato composto ou sem unidade.
+      - name: quantity_unit
+        description: Unidade base (g, ml ou un).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["g", "ml", "un"]
+      - name: ean_raw
+        description: Código de barras como chegou.
+      - name: ean
+        description: Código de barras, só quando o dígito verificador confere.
+      - name: ean_status
+        description: valid, invalid ou missing.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["valid", "invalid", "missing"]
+      - name: price
+        description: Preço em reais.
+      - name: updated_at
+        description: Data e hora do envio mais recente.
+
+unit_tests:
+  - name: cleaning_rules_of_store_items
+    description: Texto, quantidade e os três estados do código de barras.
+    model: int_lojas__itens
+    given:
+      - input: ref('int_lojas__itens_deduplicados')
+        rows:
+          - {store_item_id: a, item_name_raw: "PIRAQUÊ  Wafer c/ Limão!", brand_raw: "Piraquê", quantity_raw: "0,16kg", ean_raw: "7896066305769"}
+          - {store_item_id: b, item_name_raw: "Suco 1,5L", brand_raw: null, quantity_raw: "1 lt", ean_raw: "7896066305768"}
+          - {store_item_id: c, item_name_raw: "Miojo", brand_raw: "", quantity_raw: "80g + 5g", ean_raw: ""}
+    expect:
+      rows:
+        - {store_item_id: a, item_name: "piraque wafer c limao", brand: "piraque", quantity_value: 160, quantity_unit: "g", ean: "7896066305769", ean_status: "valid"}
+        - {store_item_id: b, item_name: "suco 1.5l", brand: null, quantity_value: 1000, quantity_unit: "ml", ean: null, ean_status: "invalid"}
+        - {store_item_id: c, item_name: "miojo", brand: null, quantity_value: null, quantity_unit: null, ean: null, ean_status: "missing"}
