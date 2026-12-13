@@ -413,3 +413,32 @@ Depois de salvar, rode `python scripts/render_diagram.py` na raiz (ver "Quando r
 
 **Mini-exercício:** faça `parse_quantity_value` aceitar `oz` (1 oz = 28,35 g) só quando for a única unidade.
 Primeiro acrescente a linha no unit test, veja falhar, depois altere as macros até passar.
+
+## Etapa 4 — Gold
+
+### 1. Produto canônico (`dim_produto_canonico`)
+
+Pré-requisitos: amostra em `data/raw/off_brasil.parquet` e nenhum outro programa com o `catalog.duckdb` aberto.
+Dentro de `catalog/`, com o ambiente virtual ativado:
+
+```bash
+dbt build -s +dim_produto_canonico
+```
+
+- `dbt build` cria os modelos e roda os testes; `-s` escolhe o que construir; o `+` na frente inclui tudo
+  que vem antes do modelo (staging e intermediate).
+- Saída esperada: `Done. PASS=17 WARN=0 ERROR=0`.
+- Resultado: 1.759 produtos, dos 2.000 da amostra. Ficam de fora os sem código válido ou sem nome.
+  1.542 têm marca e 1.335 têm quantidade.
+
+O `product_id` é `md5(code)`: o mesmo código gera sempre o mesmo ID, então reconstruir a tabela não
+renumera os produtos.
+
+**Erros comuns:**
+- `IO Error: Cannot open file ... catalog.duckdb`: o DuckDB aceita um só processo escrevendo. Feche o
+  `duckdb` do terminal (`.quit`) e rode de novo.
+
+**Mini-exercício:** abra o banco com `duckdb -readonly catalog.duckdb` e descubra quantos produtos da
+dimensão compartilham o mesmo `product_name_normalized` e `quantity_value`. Pense no que isso causa no match
+por texto. Feche com `.quit`.
+

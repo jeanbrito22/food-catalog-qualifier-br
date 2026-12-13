@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: dim_produto_canonico
+    description: >
+      Catálogo canônico, um produto por linha, a partir dos produtos do Open Food Facts com código de
+      barras válido e nome.
+    columns:
+      - name: product_id
+        description: ID estável do produto canônico (hash do EAN).
+        data_tests:
+          - unique
+          - not_null
+      - name: ean
+        description: Código de barras com dígito verificador válido.
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Nome para exibição, como está no Open Food Facts.
+        data_tests:
+          - not_null
+      - name: product_name_normalized
+        description: Nome normalizado, usado no match.
+        data_tests:
+          - not_null
+      - name: brand
+        description: Primeira marca, normalizada. Pode ser nula.
+      - name: quantity_value
+        description: Quantidade na unidade base. Pode ser nula.
+      - name: quantity_unit
+        description: Unidade base (g, ml ou un).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["g", "ml", "un"]
+      - name: category_tags
+        description: Categorias do Open Food Facts.

@@ -28,7 +28,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 - [x] Testes genéricos e um teste customizado
 
 ## Etapa 4 — Gold
-- [ ] `dim_produto_canonico` (a partir do gabarito)
+- [x] `dim_produto_canonico` (a partir do gabarito)
 - [ ] `map_item_loja_produto` com `match_method`, `match_score` e validade
 - [ ] Match por EAN e por similaridade de texto
 - [ ] Embeddings dos nomes normalizados com modelo local (sentence-transformers, multilíngue)
