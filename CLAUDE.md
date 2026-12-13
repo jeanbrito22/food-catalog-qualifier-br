@@ -99,6 +99,8 @@ docs/                  COMO_FAZER.md, DIARIO.md, ROADMAP.md, adr/, diagrams/ (dr
 - **Código e nomes de colunas em inglês; documentação e explicações em português.**
 - **Todo modelo tem** descrição no `.yml`, descrição de cada coluna e pelo menos `unique` + `not_null` na chave.
 - **Modelos gold (`marts`)** usam `contract: enforced: true`.
+- **Data contract na entrada** (`contracts/`, padrão ODCS): barra só o que impede o processamento (coluna faltando,
+  tipo errado, chave vazia). A bagunça que a silver trata (EAN errado, marca vazia, duplicados) precisa passar.
 - **Configuração antes de código:** fontes, regras de limpeza e métricas em YAML. Uma nova categoria de produto
   deve exigir só um arquivo novo, não código novo.
 - **Lógica repetida vira macro** (depois de aparecer pela segunda vez).

@@ -16,6 +16,7 @@ Uma etapa por vez. Ao terminar cada uma, rode `/fechar-etapa`: ele revisa, atual
 ## Etapa 2 — Bronze e staging
 A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `stg_<source>__<entidade>` ficam em `models/staging/`.
 - [x] Source do Open Food Facts declarada (`models/staging/sources.yml`)
+- [ ] Data contract dos itens das lojas (`contracts/store_items.odcs.yaml`, padrão ODCS) validado com a Data Contract CLI antes do dbt, com ADR
 - [ ] Source das lojas fictícias declarada
 - [x] `stg_open_food_facts__produtos` como view, sem regra de negócio
 - [ ] `stg_<loja>__itens` (itens das lojas) como view, sem regra de negócio
@@ -47,7 +48,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 - [ ] Conjunto de perguntas de teste com respostas esperadas (regressão)
 
 ## Etapa 7 — Qualidade e apresentação
-- [ ] GitHub Actions: `dbt build` + `sqlfluff lint` a cada pull request
+- [ ] GitHub Actions: validação do data contract + `dbt build` + `sqlfluff lint` a cada pull request
 - [ ] Revisão final dos diagramas (arquitetura, funil de match, modelo gold, fluxo do agente)
 - [ ] README final com diagrama, como rodar, decisões e resultados
 - [ ] Roteiro de demonstração de 3 minutos para entrevistas
