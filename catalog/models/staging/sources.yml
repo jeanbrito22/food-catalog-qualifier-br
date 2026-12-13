@@ -31,3 +31,39 @@ sources:
             description: Idioma principal do cadastro do produto.
           - name: last_modified_t
             description: Última modificação, em segundos desde 1970 (epoch Unix).
+
+  # Uma source só para todas as lojas: elas chegam no mesmo arquivo, separadas por store_id,
+  # então uma loja nova não exige código. O gabarito (store_items_truth) NÃO é declarado de propósito:
+  # sem source, nenhum modelo do pipeline tem como usá-lo para fazer o match.
+  - name: lojas
+    description: >
+      Itens de 10 lojas fictícias, gerados por scripts/generate_store_items.py a partir do gabarito.
+      O formato é garantido pelo data contract em contracts/store_items.odcs.yaml.
+    meta:
+      external_location: "../data/raw/{name}.parquet"
+    tables:
+      - name: store_items
+        description: Itens como as lojas cadastraram (bronze). O mesmo item pode aparecer mais de uma vez.
+        config:
+          # Atualização mais recente entre todos os itens comparada com agora (dbt source freshness).
+          loaded_at_field: updated_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
+        columns:
+          - name: store_id
+            description: ID da loja fictícia (ex.:store_001).
+          - name: store_item_id
+            description: ID do item dentro da loja.
+          - name: raw_name
+            description: Nome como a loja cadastrou.
+          - name: raw_brand
+            description: Marca como a loja escreveu, às vezes vazia.
+          - name: raw_quantity
+            description: Quantidade em texto livre ("2L", "2 litros", "2000ml").
+          - name: raw_ean
+            description: Código de barras, às vezes vazio ou com dígito errado.
+          - name: price
+            description: Preço em reais.
+          - name: updated_at
+            description: Data e hora da última atualização do item na loja.

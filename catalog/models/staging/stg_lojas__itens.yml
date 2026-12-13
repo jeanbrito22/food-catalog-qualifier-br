@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_lojas__itens
+    description: >
+      Itens das lojas fictícias com colunas renomeadas e tipos garantidos. Sem regra de negócio: uma
+      linha por linha da source, inclusive os reenvios do mesmo item.
+    data_tests:
+      # store_id + store_item_id se repete de propósito (reenvios). Na bronze, o que identifica a
+      # linha é o item MAIS o momento da atualização.
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id || '|' || updated_at"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja. Só é único junto com store_id e updated_at.
+        data_tests:
+          - not_null
+      - name: item_name_raw
+        description: Nome como a loja cadastrou, sem limpeza.
+      - name: brand_raw
+        description: Marca como a loja escreveu. Nula em parte dos itens.
+      - name: quantity_raw
+        description: Quantidade em texto livre, sem padronização de unidade.
+      - name: ean_raw
+        description: Código de barras como chegou. Pode ser nulo ou ter dígito verificador inválido.
+      - name: price
+        description: Preço em reais.
+      - name: updated_at
+        description: Data e hora da última atualização do item na loja.
+        data_tests:
+          - not_null
