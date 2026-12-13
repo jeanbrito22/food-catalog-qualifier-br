@@ -1,0 +1,56 @@
+# Data contract dos itens das lojas, no padrão ODCS (Open Data Contract Standard).
+# Uso, na raiz do repositório:  datacontract test contracts/store_items.odcs.yaml
+#
+# Só barra o que impede o processamento: coluna faltando, tipo errado e chave vazia.
+# EAN errado, marca vazia e item duplicado passam de propósito: tratar isso é trabalho da silver.
+# Ver docs/adr/0004-data-contract-na-entrada.md
+
+apiVersion: v3.1.0
+kind: DataContract
+id: store-items
+name: Itens das lojas
+version: 1.0.0
+status: active
+
+description:
+  purpose: Itens como as lojas cadastraram, antes de qualquer limpeza (bronze).
+
+servers:
+  - server: local
+    type: local
+    # Relativo à raiz do repositório, de onde o comando é rodado.
+    path: data/raw/store_items.parquet
+    format: parquet
+
+schema:
+  - name: store_items
+    physicalType: file
+    description: Uma linha por item enviado por uma loja. A mesma loja pode reenviar o mesmo item.
+    properties:
+      - name: store_id
+        logicalType: string
+        required: true
+        description: ID da loja. Parte da chave do item.
+      - name: store_item_id
+        logicalType: string
+        required: true
+        description: ID do item dentro da loja. Parte da chave do item.
+      - name: raw_name
+        logicalType: string
+        description: Nome como a loja cadastrou.
+      - name: raw_brand
+        logicalType: string
+        description: Marca como a loja escreveu. Pode vir vazia.
+      - name: raw_quantity
+        logicalType: string
+        description: Quantidade em texto livre.
+      - name: raw_ean
+        logicalType: string
+        # Texto, e não número: número perderia os zeros à esquerda do código de barras.
+        description: Código de barras. Pode vir vazio ou errado.
+      - name: price
+        logicalType: number
+        description: Preço em reais.
+      - name: updated_at
+        logicalType: timestamp
+        description: Data e hora da última atualização do item na loja.
