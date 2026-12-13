@@ -10,7 +10,18 @@ lojas fictícias. Uma linha por par produto + loja.
 - `code` e as colunas `source_*` são o **gabarito**: servem só para montar e avaliar os dados.
   Nenhum modelo dbt pode usá-los para fazer o match.
 
+## off_brasil.parquet
+
+Cópia congelada da amostra brasileira baixada por `scripts/baixar_off_brasil.py`. O download não é
+repetível (a base muda e o `LIMIT` não tem ordem), então restaure esta cópia em vez de baixar de novo
+(PowerShell, na raiz):
+
+```powershell
+New-Item -ItemType Directory -Force data\raw | Out-Null
+Copy-Item data\seeds\off_brasil.parquet data\raw\off_brasil.parquet
+```
+
 ## Licença
 
-`code` e as colunas `source_*` vêm do [Open Food Facts](https://openfoodfacts.org), sob a licença
+`off_brasil.parquet`, `code` e as colunas `source_*` vêm do [Open Food Facts](https://openfoodfacts.org), sob a licença
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). As colunas `raw_*` derivam desses dados.
