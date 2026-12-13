@@ -1,0 +1,39 @@
+# Configuração do gerador de itens das lojas fictícias (Etapa 1).
+# Mudar um valor aqui muda os dados gerados, sem mexer no código.
+
+# Mesma semente + mesma entrada = mesmo sorteio.
+seed: 42
+
+# Data fixa da "carga". Usar a hora atual faria o updated_at mudar a cada execução.
+load_datetime: "2026-12-01T00:00:00"
+
+stores: 10
+products: 200
+
+# Fração dos produtos que cada loja vende: lojas reais não têm o mesmo sortimento.
+assortment:
+  min: 0.4
+  max: 0.8
+
+# O LLM escreve nome, marca e quantidade. O resultado é salvo e reaproveitado, sem gerar de novo.
+llm:
+  model: haiku
+  products_per_call: 20
+
+# Proporções sobre o total de itens (0.30 = 30%).
+# Ficam no Python porque o LLM não respeita percentuais com precisão.
+noise:
+  uppercase_no_accents: 0.30
+  typo: 0.05
+  empty_brand: 0.15
+  missing_ean: 0.30
+  wrong_ean_digit: 0.03
+  duplicate_item: 0.02  # mesmo item da mesma loja, com outro updated_at
+  late_update: 0.05
+
+late_update_max_days: 3
+
+# O Open Food Facts não tem preço: ele é inventado dentro desta faixa, em reais.
+price:
+  min: 2.0
+  max: 40.0

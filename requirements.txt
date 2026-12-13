@@ -15,3 +15,6 @@ sqlfluff-templater-dbt>=4.0,<5.0
 
 # variáveis de ambiente a partir do .env
 python-dotenv>=1.0,<2.0
+
+# leitura dos arquivos de configuração .yml
+pyyaml>=6.0,<7.0
