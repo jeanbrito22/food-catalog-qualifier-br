@@ -9,9 +9,21 @@ Nenhuma base pública tem a "bagunça" real de cadastro das lojas. Então ela é
 (produtos do Open Food Facts), guardando sempre qual produto real cada item representa. Isso permite medir
 a precisão do match depois.
 
+## Decisões já tomadas (ADR 0003) — não perguntar de novo
+
+- O texto (`raw_name`, `raw_brand`, `raw_quantity`) vem de um LLM, via `claude -p` (login da assinatura,
+  modelo `haiku`): `scripts/generate_llm_names.py`, prompt em `scripts/prompts/store_names.md`.
+- A resposta do LLM é versionada em `data/seeds/store_llm_names.jsonl`. **Não gerar de novo** sem o Jean pedir.
+- EAN, preço, datas, duplicados, maiúsculas sem acento, erro de digitação e marca vazia são do Python,
+  com proporções em `scripts/config/store_items.yml`.
+- Saída em Parquet, em dois arquivos: `data/raw/store_items.parquet` (o pipeline lê) e
+  `data/raw/store_items_truth.parquet` (só a avaliação lê).
+- Cada loja vende de 40% a 80% dos 200 produtos.
+
 ## Saída esperada
 
-Arquivo `data/raw/store_items.csv` (ou parquet) com estas colunas:
+Arquivo `data/raw/store_items.parquet` com as colunas abaixo, menos `truth_code`, que fica em
+`store_items_truth.parquet`:
 
 | Coluna | Descrição |
 | --- | --- |
@@ -39,15 +51,8 @@ Arquivo `data/raw/store_items.csv` (ou parquet) com estas colunas:
 
 ## Como gerar
 
-Duas opções (pergunte ao Jean qual prefere e registre num ADR):
-
-1. **Regras em Python** (determinístico, grátis, reproduzível com `random.seed`): funções que aplicam
-   cada tipo de bagunça. Recomendado para começar.
-2. **LLM** (variações mais realistas): gere em lote, com prompt fixo versionado em `scripts/prompts/`,
-   e salve o resultado. Nunca gere de novo a cada execução, para manter a reprodutibilidade.
-
 Regras:
-- Use semente fixa (`random.seed(42)`) para o resultado ser sempre o mesmo.
+- Use semente fixa (`seed` no YAML) para o resultado ser sempre o mesmo.
 - Comece pequeno: ~200 produtos do gabarito × 10 lojas.
 - `truth_code` serve **só** para avaliação. Nenhum modelo dbt de produção pode usá-lo para fazer o match.
 

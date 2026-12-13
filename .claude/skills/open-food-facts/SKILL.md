@@ -37,6 +37,20 @@ Observações:
   Trate isso na camada silver, não na ingestão.
 - Explique ao Jean cada passo e registre o comando final em `docs/COMO_FAZER.md`.
 
+## Cópia congelada da amostra (ver ADR 0003)
+
+O download usa `LIMIT` sem ordem e a base muda, então baixar de novo pode trazer outros produtos.
+Por isso a amostra usada no projeto é versionada em `data/seeds/off_brasil.parquet` (cerca de 136 KB).
+**Para reproduzir o projeto, restaure a cópia em vez de baixar de novo** (PowerShell, na raiz):
+
+```powershell
+New-Item -ItemType Directory -Force data\raw | Out-Null
+Copy-Item data\seeds\off_brasil.parquet data\raw\off_brasil.parquet
+```
+
+Scripts e dbt continuam lendo de `data/raw/`. Só atualize a cópia de propósito: os nomes em
+`data/seeds/store_llm_names.jsonl` dependem destes produtos.
+
 ## Regra 2: a API serve para consultas pontuais
 
 Use a API só para buscar poucos produtos por código de barras (por exemplo, para validar um EAN).
