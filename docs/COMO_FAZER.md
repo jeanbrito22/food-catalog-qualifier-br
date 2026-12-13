@@ -80,6 +80,28 @@ git show --stat <hash>    # mostra quais arquivos entraram no commit
 4. Cores: bronze `#CD7F32`, silver `#C0C0C0`, gold `#FFD700`, semântica `#6C8EBF`, agente `#82B366`, fontes `#F5F5F5`.
 5. O que ainda não existe fica tracejado (painel de estilo → linha tracejada). Salve.
 
+#### Quando rodar `scripts/render_diagram.py`
+
+**Em todo fechamento de etapa**, depois de atualizar as caixas e antes do commit. Na raiz do repositório,
+com o ambiente virtual ativado:
+
+```bash
+python scripts/render_diagram.py
+```
+
+- `python scripts/render_diagram.py` roda o script sobre `docs/diagrams/arquitetura.drawio.svg`. Para outro
+  diagrama, passe o caminho como argumento.
+- Saída esperada: `arquitetura.drawio.svg: imagem redesenhada`. Depois, `git diff --stat` mostra se algo mudou.
+- Para que serve: o arquivo guarda o XML editável e a imagem. Se você mudar só o XML (num editor de texto),
+  o GitHub continua mostrando a imagem antiga até o script rodar.
+- Ele **não** atualiza o conteúdo: caixas e setas novas você desenha no passo anterior.
+- Ele redesenha num estilo simples (retângulos, setas e rótulos) e substitui o desenho feito pelo draw.io.
+  Outras formas, como losangos ou ícones, sairiam como retângulos.
+
+**Erros comuns:**
+- `KeyError: 'content'`: o arquivo foi salvo sem a cópia do diagrama. No draw.io, exporte como SVG marcando
+  "Incluir cópia do diagrama".
+
 ![Arquitetura](diagrams/arquitetura.drawio.svg)
 
 Linha contínua é o que já roda: o download do Open Food Facts para Parquet, o gerador, que a partir dele cria o
@@ -387,6 +409,7 @@ Com os dados atuais: `valid` 917, `missing` 410, `invalid` 41 (1.368 itens; 1.32
 Abra `docs/diagrams/arquitetura.drawio.svg` no VS Code (extensão "Draw.io Integration") e edite as caixas.
 Na Etapa 3, a caixa `int_` virou três: os itens das lojas passam por deduplicação e depois limpeza, e o
 Open Food Facts passa pela mesma limpeza. As duas saídas limpas alimentam a gold, ainda tracejada.
+Depois de salvar, rode `python scripts/render_diagram.py` na raiz (ver "Quando rodar" na Etapa 0).
 
 **Mini-exercício:** faça `parse_quantity_value` aceitar `oz` (1 oz = 28,35 g) só quando for a única unidade.
 Primeiro acrescente a linha no unit test, veja falhar, depois altere as macros até passar.

@@ -8,6 +8,8 @@ Feche a etapa atual do `docs/ROADMAP.md`, seguindo estes passos na ordem e expli
 2. **Checklist:** marque os itens concluídos da etapa no `docs/ROADMAP.md`. Se faltar algum, liste e pergunte se deve fechar mesmo assim.
 3. **Documentação:** confira se `docs/COMO_FAZER.md` tem o passo a passo reproduzível da etapa e se `docs/DIARIO.md` tem a entrada da sessão. Complete o que faltar.
 4. **Diagrama:** use a skill `architecture-diagram` para atualizar `docs/diagrams/arquitetura.drawio.svg`.
+   Depois, na raiz do repositório, rode `python scripts/render_diagram.py` (Python do `.venv`), que redesenha
+   a imagem a partir do XML embutido.
 5. **Commit da etapa:** junte o trabalho num commit com mensagem no padrão Conventional Commits,
    por exemplo `feat(etapa-2): camada bronze com sources e testes de freshness`, com um corpo resumindo o que foi feito.
 6. **Tag:** crie a tag `etapa-N` (N = número da etapa), para o Jean poder voltar a esse ponto com `git checkout etapa-N`.
