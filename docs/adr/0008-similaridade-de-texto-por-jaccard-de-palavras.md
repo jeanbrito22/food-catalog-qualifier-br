@@ -22,4 +22,5 @@ Jaccard de palavras, limiar 0,4 (var `text_match_threshold`), e empate no maior 
 
 ## Consequências
 - Erro de digitação faz a palavra inteira não contar. Esses casos dependem dos embeddings.
-- Os números acima não incluem a regra de empate, cujo efeito ainda não foi medido.
+- Os números da tabela não incluem a regra de empate. No funil, medindo só o que o código de barras não
+  resolveu, ela leva a precisão do texto de 86,4% para 95,0% e deixa 54 itens para os embeddings.

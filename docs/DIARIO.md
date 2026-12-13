@@ -100,3 +100,20 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 
 **Dúvidas que ficaram**
 - Vale ler `oz` e quantidades compostas? Medir na Etapa 4 se isso atrapalha o match.
+
+## 2026-12-13 — Etapa 4 (gold), primeira parte
+
+**O que foi feito**
+- `dim_produto_canonico` (1.760 produtos) e os dois primeiros degraus do funil: código de barras e texto (ADRs 0007 e 0008).
+- `scripts/render_diagram.py` para redesenhar o diagrama e `scripts/avaliar_match.py` para medir o match.
+- Resultado: 92,1% dos itens casados, com 98,7% de precisão.
+
+**Conceitos novos**
+- **Chave substituta:** ID criado pelo projeto; o hash do código não muda quando a tabela é reconstruída.
+- **Jaccard de palavras:** palavras em comum divididas pelo total de palavras distintas dos dois nomes.
+- **Blocking:** descartar candidatos impossíveis (quantidade diferente) antes de comparar.
+- **Precisão × cobertura:** quantos matches estão certos × quantos itens ganharam match.
+- **Calibração em separado:** escolher o limiar numa parte dos produtos e conferir na outra.
+
+**Dúvidas que ficaram**
+- Que informação desempata os 54 itens: marca ou embeddings?
