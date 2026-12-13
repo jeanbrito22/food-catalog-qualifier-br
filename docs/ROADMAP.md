@@ -30,7 +30,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 ## Etapa 4 — Gold
 - [x] `dim_produto_canonico` (a partir do gabarito)
 - [ ] `map_item_loja_produto` com `match_method`, `match_score` e validade
-- [ ] Match por EAN e por similaridade de texto
+- [x] Match por EAN e por similaridade de texto
 - [ ] Embeddings dos nomes normalizados com modelo local (sentence-transformers, multilíngue)
 - [ ] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
 - [ ] Comparar precisão: similaridade de texto vs embeddings, contra o gabarito

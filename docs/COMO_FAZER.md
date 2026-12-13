@@ -462,3 +462,32 @@ Para ver o resultado: `duckdb -readonly catalog.duckdb`, depois
 **Mini-exercício:** escreva uma consulta que liste, por loja, a porcentagem de itens que casaram por código
 (um `left join` de `int_lojas__itens` com `int_match__ean`).
 
+### 3. Match por similaridade de texto
+
+Dentro de `catalog/`:
+
+```bash
+dbt build -s +int_match__similaridade
+```
+
+- Saída esperada: `ERROR=0`.
+- `int_match__candidatos_texto` acha o produto de nome mais parecido para todos os itens.
+  `int_match__similaridade` fica com os sem match por código, com score a partir de 0,4 e sem empate.
+- Dos 453 itens que sobraram do código de barras, 343 casam; 50 ficam abaixo do limiar, 54 empatam e os
+  demais não têm candidato de quantidade compatível. Somando os dois degraus: 1.260 de 1.368 (92%).
+
+Para testar outro limiar sem editar arquivo:
+
+```bash
+dbt build -s +int_match__similaridade --vars '{text_match_threshold: 0.6}'
+```
+
+`--vars` troca o valor definido em `dbt_project.yml` só nessa execução.
+
+**Erros comuns:**
+- O número de matches não muda depois do teste: o modelo é uma view e guarda o último limiar usado. Rode de
+  novo sem `--vars`.
+
+**Mini-exercício:** liste 10 itens empatados (`tied_candidates > 1`) com o nome do item e o do produto. Que
+informação desempataria?
+

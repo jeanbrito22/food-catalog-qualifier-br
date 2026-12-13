@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: int_match__similaridade
+    description: >
+      Itens sem match por código de barras ligados pelo nome, quando o score passa do limiar
+      (var text_match_threshold) e não há empate.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja. Único junto com store_id.
+        data_tests:
+          - not_null
+      - name: product_id
+        description: ID do produto canônico.
+        data_tests:
+          - not_null
+      - name: match_method
+        description: Sempre "similarity" neste modelo.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["similarity"]
+      - name: match_score
+        description: Jaccard de palavras, de 0 a 1.
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: text_match_only_leftovers_above_threshold_without_tie
+    description: Fica de fora quem casou por código, quem está abaixo do limiar e quem empatou.
+    model: int_match__similaridade
+    overrides:
+      vars:
+        text_match_threshold: 0.4
+    given:
+      - input: ref('int_match__candidatos_texto')
+        rows:
+          - {store_id: s1, store_item_id: a, product_id: p1, match_score: 0.4, tied_candidates: 1}
+          - {store_id: s1, store_item_id: b, product_id: p2, match_score: 0.39, tied_candidates: 1}
+          - {store_id: s1, store_item_id: c, product_id: p3, match_score: 0.9, tied_candidates: 2}
+          - {store_id: s1, store_item_id: d, product_id: p4, match_score: 1.0, tied_candidates: 1}
+      - input: ref('int_match__ean')
+        rows:
+          - {store_id: s1, store_item_id: d}
+    expect:
+      rows:
+        - {store_id: s1, store_item_id: a, product_id: p1, match_method: similarity, match_score: 0.4}

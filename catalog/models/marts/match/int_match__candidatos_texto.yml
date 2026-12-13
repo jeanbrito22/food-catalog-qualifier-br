@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: int_match__candidatos_texto
+    description: >
+      Para cada item de loja, o produto canônico de nome mais parecido entre os de quantidade compatível.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja. Único junto com store_id.
+        data_tests:
+          - not_null
+      - name: product_id
+        description: Produto com o maior score. Em caso de empate, o de menor ID.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_produto_canonico')
+                field: product_id
+      - name: match_score
+        description: Jaccard de palavras entre os nomes normalizados, de 0 a 1.
+        data_tests:
+          - not_null
+      - name: tied_candidates
+        description: Quantos produtos dividem o maior score. Maior que 1 é empate.
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: text_candidates_respect_quantity_and_count_ties
+    description: Tamanho diferente não concorre, ordem das palavras não importa e empate é contado.
+    model: int_match__candidatos_texto
+    given:
+      - input: ref('int_lojas__itens')
+        rows:
+          - {store_id: s1, store_item_id: a, item_name: "garrafa coca cola", quantity_value: 2000, quantity_unit: "ml"}
+          - {store_id: s1, store_item_id: b, item_name: "suco uva", quantity_value: null, quantity_unit: null}
+      - input: ref('dim_produto_canonico')
+        rows:
+          - {product_id: p1, product_name_normalized: "coca cola", quantity_value: 2000, quantity_unit: "ml"}
+          - {product_id: p2, product_name_normalized: "garrafa coca cola", quantity_value: 350, quantity_unit: "ml"}
+          - {product_id: p3, product_name_normalized: "uva suco", quantity_value: 1000, quantity_unit: "ml"}
+          - {product_id: p4, product_name_normalized: "suco uva", quantity_value: 200, quantity_unit: "ml"}
+    expect:
+      rows:
+        - {store_id: s1, store_item_id: a, product_id: p1, tied_candidates: 1}
+        - {store_id: s1, store_item_id: b, product_id: p3, tied_candidates: 2}
