@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: int_lojas__itens_deduplicados
+    description: >
+      Uma linha por item de loja (store_id + store_item_id), com o envio de updated_at mais recente.
+      Ainda sem limpeza de texto.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja. Único junto com store_id.
+        data_tests:
+          - not_null
+      - name: item_name_raw
+        description: Nome como a loja cadastrou, sem limpeza.
+      - name: brand_raw
+        description: Marca como a loja escreveu. Nula em parte dos itens.
+      - name: quantity_raw
+        description: Quantidade em texto livre.
+      - name: ean_raw
+        description: Código de barras como chegou.
+      - name: price
+        description: Preço em reais do envio mais recente.
+      - name: updated_at
+        description: Data e hora do envio mais recente.
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: dedup_keeps_latest_update
+    description: De dois envios do mesmo item fica o mais recente; o mesmo código em outra loja não é duplicado.
+    model: int_lojas__itens_deduplicados
+    given:
+      - input: ref('stg_lojas__itens')
+        rows:
+          - {store_id: s1, store_item_id: a, price: 9.00, updated_at: "2026-01-01 08:00:00"}
+          - {store_id: s1, store_item_id: a, price: 10.00, updated_at: "2026-01-02 08:00:00"}
+          - {store_id: s2, store_item_id: a, price: 7.00, updated_at: "2026-01-01 08:00:00"}
+    expect:
+      rows:
+        - {store_id: s1, store_item_id: a, price: 10.00}
+        - {store_id: s2, store_item_id: a, price: 7.00}
