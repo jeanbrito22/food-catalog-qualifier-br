@@ -83,6 +83,7 @@ catalog/               projeto dbt: dbt_project.yml, profiles.yml e o banco cata
 catalog/models/staging/        silver: um modelo stg_ por source (+ sources.yml)
 catalog/models/intermediate/   silver: limpeza, junções e deduplicação (int_)
 catalog/models/marts/          gold: tabelas finais (dim_, fct_, map_)
+catalog/models/marts/match/    gold: passos do funil de match (int_match__), como view (ADR 0007)
 catalog/models/semantic/       semantic models e métricas do MetricFlow
 catalog/macros/        macros reutilizáveis (normalização de texto, validação de EAN, dedup)
 catalog/tests/         testes customizados

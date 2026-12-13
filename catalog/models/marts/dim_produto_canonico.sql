@@ -16,13 +16,14 @@ select
     md5(code) as product_id,
     code as ean,
     product_name_raw as product_name,
-    product_name as product_name_normalized,
+    nullif(product_name, '') as product_name_normalized,
     brand,
     quantity_value,
     quantity_unit,
     category_tags
 from products
--- Sem código válido não há como confiar na identidade do produto, e sem nome não há o que comparar.
+-- Sem código válido não há como confiar na identidade do produto. O filtro olha o nome original: um nome
+-- em outro alfabeto fica vazio depois de normalizado, mas o produto ainda casa pelo código.
 where
     is_valid_code
-    and nullif(product_name, '') is not null
+    and nullif(trim(product_name_raw), '') is not null

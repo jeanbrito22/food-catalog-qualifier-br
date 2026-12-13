@@ -427,9 +427,9 @@ dbt build -s +dim_produto_canonico
 
 - `dbt build` cria os modelos e roda os testes; `-s` escolhe o que construir; o `+` na frente inclui tudo
   que vem antes do modelo (staging e intermediate).
-- Saída esperada: `Done. PASS=17 WARN=0 ERROR=0`.
-- Resultado: 1.759 produtos, dos 2.000 da amostra. Ficam de fora os sem código válido ou sem nome.
-  1.542 têm marca e 1.335 têm quantidade.
+- Saída esperada: `Done. PASS=16 WARN=0 ERROR=0`.
+- Resultado: 1.760 produtos, dos 2.000 da amostra. Ficam de fora os sem código válido ou sem nome.
+  1.543 têm marca e 1.336 têm quantidade.
 
 O `product_id` é `md5(code)`: o mesmo código gera sempre o mesmo ID, então reconstruir a tabela não
 renumera os produtos.
@@ -451,12 +451,10 @@ dbt build -s +int_match__ean
 ```
 
 - Constrói a silver, a `dim_produto_canonico` e o modelo de match, e roda os testes de todos.
-- Saída esperada: `Done. PASS=46 WARN=0 ERROR=0`.
-- Dos 1.368 itens, 917 têm código válido (410 sem código e 41 com código errado) e 915 casam.
-- Os 2 que não casam são um produto com nome só em coreano: a normalização apaga o nome e a dimensão o exclui.
+- Saída esperada: `Done. PASS=45 WARN=0 ERROR=0`.
+- Dos 1.368 itens, 917 têm código válido (410 sem código e 41 com código errado), e todos casam.
 
-O modelo lê a `dim_produto_canonico` (gold). Por isso, num banco novo, `dbt build --select tag:silver`
-sozinho falha nele. Use `dbt build` ou `dbt build -s +int_match__ean`.
+O modelo fica em `models/marts/match/` porque lê a dimensão, que é gold (ADR 0007).
 
 Para ver o resultado: `duckdb -readonly catalog.duckdb`, depois
 `select * from int_match__ean limit 20;` e `.quit`.

@@ -39,3 +39,6 @@ models:
     marts:
       +materialized: table
       +tags: ["gold"]
+      # passos intermediários do funil de match: leem a dimensão, então são gold, mas não precisam ser gravados
+      match:
+        +materialized: view

@@ -21,9 +21,8 @@ models:
         data_tests:
           - not_null
       - name: product_name_normalized
-        description: Nome normalizado, usado no match.
-        data_tests:
-          - not_null
+        description: >
+          Nome normalizado, usado no match por texto. Nulo quando o nome não tem letras latinas nem números.
       - name: brand
         description: Primeira marca, normalizada. Pode ser nula.
       - name: quantity_value
