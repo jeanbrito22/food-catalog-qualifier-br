@@ -23,7 +23,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 - [x] Teste de freshness em `updated_at`
 
 ## Etapa 3 — Silver
-- [ ] Macros: normalizar texto, padronizar unidades, validar dígito verificador do EAN
+- [x] Macros: normalizar texto, padronizar unidades, validar dígito verificador do EAN
 - [ ] Deduplicação por `store_id` + `store_item_id`, mantendo o `updated_at` mais recente
 - [ ] Testes genéricos e um teste customizado
 
