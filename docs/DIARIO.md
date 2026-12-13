@@ -70,3 +70,17 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 
 **Dúvidas que ficaram**
 - Como manter o freshness na CI, se os dados gerados envelhecem? Decidir na Etapa 7.
+
+## 2026-12-13 — Kanban no GitHub (antes da Etapa 3)
+
+**O que foi feito**
+- Project ligado ao repositório, com as colunas A fazer, Fazendo e Feito.
+- 8 milestones e 34 issues a partir do ROADMAP; 13 já concluídas, fechadas com a tag e o commit.
+- Scripts `criar_backlog.sh` e `mover_issue.sh`; `/iniciar-etapa` e `/fechar-etapa` atualizados.
+
+**Conceitos novos**
+- **Issue:** uma tarefa registrada no repositório.
+- **Milestone:** grupo de issues com progresso próprio (aqui, uma etapa).
+- **Project:** quadro que organiza issues; o campo `Status` define a coluna.
+- **API REST e GraphQL:** quando o `gh` não tem comando, `gh api` chama a API direto.
+- **Idempotência:** rodar o script de novo não duplica nada.

@@ -23,4 +23,8 @@ Inicie a **Etapa $ARGUMENTS** do `docs/ROADMAP.md`. Siga estes passos na ordem:
    **Não crie, altere ou execute nada antes da aprovação explícita.** Se ele pedir mudanças, ajuste o plano e pergunte de novo.
 6. **Execução (só depois de aprovado):** siga as regras do `CLAUDE.md`. Faça um passo por vez, mostre os comandos,
    faça commits em Conventional Commits a cada unidade de trabalho e marque os itens do checklist conforme forem concluídos.
+   **Kanban:** ao começar **cada item** (um de cada vez, nunca a etapa inteira), mova a issue dele para Fazendo.
+   Ache o número com `gh issue list --milestone "<título da etapa no roadmap>"` e rode
+   `bash scripts/github/mover_issue.sh <número> "Fazendo"`, na raiz do repositório.
+   Não feche issues aqui: quem fecha é o `/fechar-etapa`, depois do push.
    Ao terminar, lembre o Jean de rodar `/fechar-etapa`.

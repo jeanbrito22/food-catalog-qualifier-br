@@ -281,3 +281,68 @@ essa checagem.
 - `Conversion Error` no contrato: há um valor que não converte para o tipo declarado (ex.: `price` = "abc").
 - `custom_sql(store_items) was N, expected = 0`: N colunas vieram com outro tipo. Para saber quais, rode em Python
   `duckdb.sql("describe select * from 'data/raw/store_items.parquet'").show()`.
+
+## Kanban no GitHub (issues, milestones e Projects)
+
+O `docs/ROADMAP.md` é a fonte: cada etapa vira um milestone e cada item vira uma issue.
+Quadro: https://github.com/users/jeanbrito22/projects/1 (privado; as issues são públicas, como o repositório).
+
+### Pré-requisitos (uma vez)
+```bash
+winget install --id GitHub.cli   # instala o gh; abra um terminal novo depois
+gh auth login                    # entra na conta pelo navegador
+gh auth refresh -s project       # permissão para mexer em Projects
+```
+
+### Criar o quadro (já feito; só para refazer do zero)
+```bash
+gh project create --owner @me --title "food-catalog-qualifier-br"   # anote o número do projeto
+# aqui o dono precisa ser o login: com "@me" o link dá "different owner"
+gh project link 1 --owner jeanbrito22 --repo jeanbrito22/food-catalog-qualifier-br
+gh project field-list 1 --owner jeanbrito22 --format json          # anote o id do campo "Status"
+```
+
+Renomear as colunas. Faça com o quadro **vazio**: a mutação troca a lista de opções inteira.
+```bash
+gh api graphql -f query='
+mutation {
+  updateProjectV2Field(input: {
+    fieldId: "<id do campo Status>",
+    singleSelectOptions: [
+      {name: "A fazer", color: GRAY,   description: ""},
+      {name: "Fazendo", color: YELLOW, description: ""},
+      {name: "Feito",   color: GREEN,  description: ""}
+    ]
+  }) { projectV2Field { ... on ProjectV2SingleSelectField { options { name } } } }
+}'
+```
+
+Se o número do projeto mudar, ajuste `PROJECT` nos dois scripts de `scripts/github/`.
+No site, para ver como quadro: abra o projeto, clique na seta ao lado do nome da visão e escolha **Layout: Board**.
+
+### Os comandos por trás dos scripts
+```bash
+gh api 'repos/{owner}/{repo}/milestones' -f title="Etapa 0 — Fundação"       # não existe "gh milestone"
+gh issue create --title "..." --milestone "Etapa 0 — Fundação" --body "..."
+gh project item-add 1 --owner jeanbrito22 --url <url da issue>               # põe no quadro
+gh issue close <número> --reason completed --comment "Concluído na tag etapa-0 (commit 84f14a7)."
+```
+
+### No dia a dia (na raiz do repositório, no Git Bash)
+```bash
+bash scripts/github/criar_backlog.sh             # espelha o ROADMAP; pode rodar de novo
+gh issue list --milestone "Etapa 3 — Silver"     # números das issues da etapa
+bash scripts/github/mover_issue.sh 14 "Fazendo"  # muda de coluna (troque 14 pelo número)
+```
+Esperado no `mover_issue.sh`: `Issue #14 -> Fazendo`. O backlog leva alguns minutos na primeira vez
+(34 issues) e não imprime nada quando não há o que mudar.
+
+**Erros comuns:**
+- `gh: command not found`: terminal aberto antes da instalação. Abra outro (ou reinicie o VS Code).
+- `your authentication token is missing required scopes [read:project]`: faltou o `gh auth refresh -s project`.
+- Issue duplicada: o script reconhece pelo **título**. Se renomear um item no ROADMAP, renomeie a issue também
+  (`gh issue edit <número> --title "..."`) antes de rodar.
+- Issue fechada cedo demais: o item estava `[x]` antes do push. Reabra com `gh issue reopen <número>`.
+
+**Mini-exercício:** crie uma issue avulsa (`gh issue create`), leve-a pelas três colunas com o `mover_issue.sh`
+e feche com `gh issue close <número> --reason "not planned"`.
