@@ -26,7 +26,7 @@ noise:
   uppercase_no_accents: 0.30
   typo: 0.05
   empty_brand: 0.15
-  missing_ean: 0.50
+  missing_ean: 0.30
   wrong_ean_digit: 0.03
   duplicate_item: 0.02  # mesmo item da mesma loja, com outro updated_at
   late_update: 0.05
