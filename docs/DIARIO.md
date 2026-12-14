@@ -136,3 +136,7 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 **Resultado da avaliação**
 - Funil: 94,4% dos itens casados, com 98,2% de precisão (98,5% na metade de teste).
 - Sozinho, o texto cobre mais que os embeddings (79% × 60%), com precisão parecida; juntos se complementam.
+
+**Experimento com o vss**
+- O índice achou o vizinho exato em 99,6% dos itens e reduziu o tempo de 12,8 s para cerca de 7 s (ADR 0010).
+- **Índice HNSW:** busca aproximada de vizinhos; como o filtro vem depois, é preciso pedir mais de um vizinho.

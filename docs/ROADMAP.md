@@ -37,7 +37,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 - [x] `fct_itens_loja` com preço por loja
 - [x] Contratos (`contract: enforced: true`) nos modelos gold
 - [x] Avaliação: precisão do match comparando com o gabarito
-- [ ] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
+- [x] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
 
 ## Etapa 5 — Camada semântica
 - [ ] Semantic models no MetricFlow

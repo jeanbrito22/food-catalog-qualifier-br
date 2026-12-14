@@ -655,3 +655,25 @@ Para descobrir o tipo de uma coluna: `describe fct_itens_loja;` no `duckdb`.
 
 **Mini-exercício:** troque o `data_type` de `price` para `integer`, rode `dbt build -s fct_itens_loja`, leia o erro
 e desfaça com `git checkout -- models/marts/fct_itens_loja.yml`.
+
+### 11. Experimento com o índice vss
+
+Pré-requisitos: `dbt build` e os embeddings gerados. Na raiz:
+
+```bash
+python scripts/experimento_vss.py
+```
+
+- Monta um índice HNSW em memória (não altera o `catalog.duckdb`) e compara com a busca exata.
+- Na primeira vez o DuckDB baixa a extensão (precisa de internet).
+- Saída esperada: `índice usado na consulta: sim` e uma tabela por `k` (ver ADR 0010). Os tempos variam com a
+  máquina, e os percentuais podem variar um pouco, porque o índice é aproximado.
+
+**O que observar:** o filtro por quantidade vem depois da busca. Com `k=1`, 233 itens ficam sem vizinho
+compatível; com `k=20`, nenhum.
+
+**Erros comuns:**
+- `índice usado na consulta: NÃO`: o índice só vale para `order by array_cosine_distance(coluna, vetor) limit k`,
+  com um vetor constante.
+
+**Mini-exercício:** acrescente `200` à lista de valores de `k` e veja se o tempo e o acerto mudam.
