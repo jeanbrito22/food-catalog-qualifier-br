@@ -612,3 +612,18 @@ Isso vale para os mini-exercícios anteriores que usam `--vars`.
 **Mini-exercício:** rode o `build` com outro limiar (sem `--exclude`), depois sem `--vars`, e acompanhe um item
 com `select * from map_item_loja_produto where store_id = '...' and store_item_id = '...' order by valid_from`.
 
+### 9. Fato dos itens (`fct_itens_loja`)
+
+Dentro de `catalog/`:
+
+```bash
+dbt build -s +fct_itens_loja
+```
+
+- Saída esperada: `ERROR=0`.
+- 1.368 linhas, uma por item: 1.291 com match e 77 sem (`product_id` nulo).
+- O teste `assert_fct_has_every_store_item` falha se o fato perder ou duplicar item.
+
+**Mini-exercício:** calcule o preço médio por produto usando só os matches de confiança alta, juntando com
+`dim_produto_canonico` para mostrar o nome. Compare com o resultado usando todos.
+

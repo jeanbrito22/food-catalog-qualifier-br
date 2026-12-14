@@ -34,7 +34,7 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 - [x] Embeddings dos nomes normalizados com modelo local (sentence-transformers, multilíngue)
 - [x] Calibrar o limiar e a margem dos embeddings contra o gabarito
 - [ ] Comparar precisão: similaridade de texto vs embeddings, contra o gabarito
-- [ ] `fct_itens_loja` com preço por loja
+- [x] `fct_itens_loja` com preço por loja
 - [ ] Contratos (`contract: enforced: true`) nos modelos gold
 - [ ] Avaliação: precisão do match comparando com o gabarito
 - [ ] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
