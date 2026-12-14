@@ -50,3 +50,8 @@ vars:
   embedding_text_variant: name_brand   # name ou name_brand
   embedding_match_threshold: 0.88
   embedding_match_margin: 0.05
+
+# Num build parcial, um teste só roda se tudo o que ele lê estiver na seleção. Sem isso, `-s +modelo` num banco
+# novo falha em testes que leem tabelas ainda não construídas.
+flags:
+  indirect_selection: cautious

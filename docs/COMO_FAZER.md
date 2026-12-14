@@ -104,9 +104,9 @@ python scripts/render_diagram.py
 
 ![Arquitetura](diagrams/arquitetura.drawio.svg)
 
-Linha contínua é o que já roda: a ingestão, a silver, a `dim_produto_canonico`, os degraus de código de barras
-e de texto do match e o `scripts/avaliar_match.py`, o único que lê o gabarito. Tracejado é o plano: embeddings,
-`map_item_loja_produto`, `fct_itens_loja`, métricas e agente.
+Linha contínua é o que já roda: da ingestão até a gold (match, mapeamento versionado e fato), mais os scripts
+de embeddings, calibração e avaliação. Tracejado é o plano: métricas e agente. O `experimento_vss.py` fica fora
+do desenho por não fazer parte do fluxo.
 
 ## Etapa 1 — Dados de entrada
 
@@ -414,6 +414,19 @@ Primeiro acrescente a linha no unit test, veja falhar, depois altere as macros a
 
 ## Etapa 4 — Gold
 
+**Clone novo:** um `dbt build` completo só funciona depois de gerar os embeddings (passo 5). Até lá, use os
+builds parciais (`-s`). O `dbt_project.yml` usa `indirect_selection: cautious`, para que um build parcial não rode
+testes de tabelas que ficaram de fora.
+
+Diagramas desta etapa (editáveis no draw.io):
+
+![Funil de match](diagrams/funil-match.drawio.svg)
+
+![Modelo gold](diagrams/modelo-gold.drawio.svg)
+
+O funil vai do método mais barato ao mais caro, e cada degrau só vê a sobra do anterior. No modelo gold, um
+produto tem muitos mapeamentos e muitos itens; o fato usa só a versão atual do mapeamento.
+
 ### 1. Produto canônico (`dim_produto_canonico`)
 
 Pré-requisitos: amostra em `data/raw/off_brasil.parquet` e nenhum outro programa com o `catalog.duckdb` aberto.
@@ -425,7 +438,7 @@ dbt build -s +dim_produto_canonico
 
 - `dbt build` cria os modelos e roda os testes; `-s` escolhe o que construir; o `+` na frente inclui tudo
   que vem antes do modelo (staging e intermediate).
-- Saída esperada: `Done. PASS=16 WARN=0 ERROR=0`.
+- Saída esperada: `ERROR=0`.
 - Resultado: 1.760 produtos, dos 2.000 da amostra. Ficam de fora os sem código válido ou sem nome.
   1.543 têm marca e 1.336 têm quantidade.
 
@@ -449,7 +462,7 @@ dbt build -s +int_match__ean
 ```
 
 - Constrói a silver, a `dim_produto_canonico` e o modelo de match, e roda os testes de todos.
-- Saída esperada: `Done. PASS=45 WARN=0 ERROR=0`.
+- Saída esperada: `ERROR=0`.
 - Dos 1.368 itens, 917 têm código válido (410 sem código e 41 com código errado), e todos casam.
 
 O modelo fica em `models/marts/match/` porque lê a dimensão, que é gold (ADR 0007).
@@ -564,7 +577,7 @@ Pré-requisito: os vetores do passo 5. Dentro de `catalog/`:
 dbt build
 ```
 
-- Saída esperada: `Done. PASS=84 WARN=0 ERROR=0`.
+- Saída esperada: `ERROR=0`.
 - `int_match__candidatos_embedding` (tabela) guarda o vizinho mais próximo de cada item, por cosseno, nas duas
   versões do texto. `int_match__embedding` fica com o que o código e o texto não resolveram.
 - Com os valores calibrados (nome com marca, limiar 0,88, margem 0,05), casam 31 dos 108 itens que sobraram.
