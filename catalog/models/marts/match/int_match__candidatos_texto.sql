@@ -36,16 +36,8 @@ scored as (
         / len(list_distinct(list_concat(items.words, products.words)))
             as match_score
     from items
-    -- Blocking: tamanhos diferentes são produtos diferentes. Sem quantidade em um dos lados não dá
-    -- para afirmar nada, então o par continua valendo (ADR 0006).
     inner join products
-        on
-            items.quantity_value is null
-            or products.quantity_value is null
-            or (
-                items.quantity_value = products.quantity_value
-                and items.quantity_unit = products.quantity_unit
-            )
+        on {{ compatible_quantity('items', 'products') }}
 
 ),
 

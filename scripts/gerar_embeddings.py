@@ -28,10 +28,10 @@ with names as (
     select product_name_normalized, brand from dim_produto_canonico
 )
 
-select name as text from names where nullif(name, '') is not null
+select name as input_text from names where nullif(name, '') is not null
 union
 select concat_ws(' ', name, brand) from names where nullif(name, '') is not null
-order by text
+order by input_text
 """
 
 
@@ -54,7 +54,7 @@ def main():
     vectors = model.encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False)
 
     table = pa.table({
-        "text": pa.array(texts, pa.string()),
+        "input_text": pa.array(texts, pa.string()),
         "embedding": pa.FixedSizeListArray.from_arrays(pa.array(vectors.reshape(-1), pa.float32()), vectors.shape[1]),
     })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

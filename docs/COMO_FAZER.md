@@ -471,8 +471,8 @@ dbt build -s +int_match__similaridade
 - Saída esperada: `ERROR=0`.
 - `int_match__candidatos_texto` acha o produto de nome mais parecido para todos os itens.
   `int_match__similaridade` fica com os sem match por código, com score a partir de 0,4 e sem empate.
-- Dos 453 itens que sobraram do código de barras, 343 casam; 50 ficam abaixo do limiar, 54 empatam e os
-  demais não têm candidato de quantidade compatível. Somando os dois degraus: 1.260 de 1.368 (92%).
+- Dos 451 itens que sobraram do código de barras, 343 casam; 50 ficam abaixo do limiar, 54 empatam e 4
+  não têm candidato de quantidade compatível. Somando os dois degraus: 1.260 de 1.368 (92%).
 
 Para testar outro limiar sem editar arquivo:
 
@@ -546,4 +546,25 @@ dbt build                                              # agora com os testes dos
 
 **Mini-exercício:** no `duckdb`, calcule `list_cosine_similarity` entre os vetores de dois nomes do mesmo
 produto e de dois produtos diferentes (`from '../data/raw/name_embeddings.parquet'`) e compare.
+
+### 6. Match por embedding
+
+Pré-requisito: os vetores do passo 5. Dentro de `catalog/`:
+
+```bash
+dbt build
+```
+
+- Saída esperada: `Done. PASS=84 WARN=0 ERROR=0`.
+- `int_match__candidatos_embedding` (tabela) guarda o vizinho mais próximo de cada item, por cosseno, nas duas
+  versões do texto. `int_match__embedding` fica com o que o código e o texto não resolveram.
+- Com os valores provisórios (só o nome, limiar 0,80, margem 0,02), casam 25 dos 108 itens que sobraram.
+  A calibração vem depois.
+- Os três valores estão em `dbt_project.yml` (`embedding_*`) e aceitam `--vars` para experimentar.
+
+**Erros comuns:**
+- O teste `assert_every_name_has_embedding` falha: há nomes sem vetor. Rode `python scripts/gerar_embeddings.py`.
+
+**Mini-exercício:** mude `embedding_match_margin` para 0 com `--vars` e veja quantos itens a mais casam. Olhe
+alguns e decida se você aceitaria esses matches.
 

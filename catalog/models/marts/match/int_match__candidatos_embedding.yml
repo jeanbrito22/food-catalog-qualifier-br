@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: int_match__candidatos_embedding
+    description: >
+      Para cada item e versão do texto, o produto de vetor mais próximo entre os de quantidade compatível.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id || '|' || text_variant"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja.
+        data_tests:
+          - not_null
+      - name: text_variant
+        description: name (só o nome) ou name_brand (nome com marca).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["name", "name_brand"]
+      - name: product_id
+        description: Produto mais próximo.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_produto_canonico')
+                field: product_id
+      - name: match_score
+        description: Similaridade de cosseno entre os vetores.
+        data_tests:
+          - not_null
+      - name: margin
+        description: Diferença entre o score do primeiro e o do segundo colocado.
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: embedding_candidates_pick_nearest_compatible_quantity
+    description: Fica o vetor mais próximo entre os de tamanho compatível, com a margem para o segundo.
+    model: int_match__candidatos_embedding
+    given:
+      - input: ref('int_lojas__itens')
+        rows:
+          - {store_id: s1, store_item_id: a, item_name: "coca", brand: null, quantity_value: 2000, quantity_unit: "ml"}
+      - input: ref('dim_produto_canonico')
+        rows:
+          - {product_id: p1, product_name_normalized: "cola", brand: null, quantity_value: 2000, quantity_unit: "ml"}
+          - {product_id: p2, product_name_normalized: "suco", brand: null, quantity_value: 2000, quantity_unit: "ml"}
+          - {product_id: p3, product_name_normalized: "coca", brand: null, quantity_value: 350, quantity_unit: "ml"}
+      # A source é um arquivo externo, sem tabela no banco para o dbt ler as colunas: a entrada vai em SQL.
+      - input: source('embeddings', 'name_embeddings')
+        format: sql
+        rows: |
+          select 'coca' as input_text, [1.0, 0.0]::float[] as embedding
+          union all
+          select 'cola', [1.0, 0.0]::float[]
+          union all
+          select 'suco', [0.0, 1.0]::float[]
+    expect:
+      rows:
+        - {store_id: s1, store_item_id: a, text_variant: name, product_id: p1, match_score: 1.0, margin: 1.0}
+        - {store_id: s1, store_item_id: a, text_variant: name_brand, product_id: p1, match_score: 1.0, margin: 1.0}

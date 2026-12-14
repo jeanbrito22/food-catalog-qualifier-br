@@ -41,7 +41,7 @@ sources:
       - name: name_embeddings
         description: Um vetor por texto distinto (nome, e nome com marca) dos itens e do catálogo.
         columns:
-          - name: text
+          - name: input_text
             description: Texto normalizado que foi transformado em vetor.
             data_tests:
               - unique
