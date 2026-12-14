@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: int_match__funil
+    description: Match atual de cada item resolvido, somando os três degraus.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "store_id || '|' || store_item_id"
+    columns:
+      - name: store_id
+        description: ID da loja fictícia.
+        data_tests:
+          - not_null
+      - name: store_item_id
+        description: ID do item dentro da loja.
+        data_tests:
+          - not_null
+      - name: product_id
+        description: ID do produto canônico.
+        data_tests:
+          - not_null
+      - name: match_method
+        description: ean, similarity ou embedding.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["ean", "similarity", "embedding"]
+      - name: match_score
+        description: Score do método, de 0 a 1. Só é comparável dentro do mesmo método.
+        data_tests:
+          - not_null

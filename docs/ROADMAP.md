@@ -29,15 +29,15 @@ A bronze fica em `data/raw/` (fora do dbt) e entra só como source. Os modelos `
 
 ## Etapa 4 — Gold
 - [x] `dim_produto_canonico` (a partir do gabarito)
-- [ ] `map_item_loja_produto` com `match_method`, `match_score` e validade
+- [x] `map_item_loja_produto` com `match_method`, `match_score` e validade
 - [x] Match por EAN e por similaridade de texto
 - [x] Embeddings dos nomes normalizados com modelo local (sentence-transformers, multilíngue)
-- [ ] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
 - [x] Calibrar o limiar e a margem dos embeddings contra o gabarito
 - [ ] Comparar precisão: similaridade de texto vs embeddings, contra o gabarito
 - [ ] `fct_itens_loja` com preço por loja
 - [ ] Contratos (`contract: enforced: true`) nos modelos gold
 - [ ] Avaliação: precisão do match comparando com o gabarito
+- [ ] Busca de vizinhos com a extensão vss do DuckDB, com limiar de score
 
 ## Etapa 5 — Camada semântica
 - [ ] Semantic models no MetricFlow

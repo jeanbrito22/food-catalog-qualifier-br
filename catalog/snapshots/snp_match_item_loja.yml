@@ -1,0 +1,15 @@
+version: 2
+
+snapshots:
+  - name: snp_match_item_loja
+    description: >
+      Histórico do match de cada item (SCD tipo 2). Uma linha nova surge quando produto, método ou score
+      mudam. Vive só no catalog.duckdb: apagar o banco apaga o histórico.
+    relation: ref('int_match__funil')
+    config:
+      unique_key: [store_id, store_item_id]
+      strategy: check
+      check_cols: [product_id, match_method, match_score]
+      # Item que perde o match tem a versão encerrada, em vez de continuar valendo para sempre.
+      hard_deletes: invalidate
+      tags: ["gold"]

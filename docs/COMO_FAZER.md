@@ -582,3 +582,33 @@ python scripts/calibrar_embeddings.py
 
 **Mini-exercício:** rode com `--min-precision 0.9` e veja quanto de cobertura se ganha na metade de teste.
 
+### 8. Mapeamento versionado (`map_item_loja_produto`)
+
+Dentro de `catalog/`:
+
+```bash
+dbt build
+```
+
+- Saída esperada: `ERROR=0`. O `build` também roda o snapshot.
+- `int_match__funil` junta os três degraus; `snp_match_item_loja` guarda as versões; a tabela final traz
+  `valid_from`, `valid_to`, `is_current` e `match_confidence` (`low` para embedding).
+- Na primeira carga: 917 por código, 343 por texto e 31 por embedding, todos atuais.
+- Para o estado atual, use `where is_current`.
+
+**Cuidado com experimentos:** um `dbt build --vars ...` muda os matches e grava isso no histórico. Para
+experimentar limiares sem gravar, exclua o snapshot e o que vem depois:
+
+```bash
+dbt build --vars '{text_match_threshold: 0.6}' --exclude snp_match_item_loja+
+dbt build   # volta as views e tabelas aos valores do projeto
+```
+
+Isso vale para os mini-exercícios anteriores que usam `--vars`.
+
+**Erros comuns:**
+- O histórico sumiu: ele fica só no `catalog.duckdb`, fora do git. Apagar o banco apaga o histórico.
+
+**Mini-exercício:** rode o `build` com outro limiar (sem `--exclude`), depois sem `--vars`, e acompanhe um item
+com `select * from map_item_loja_produto where store_id = '...' and store_item_id = '...' order by valid_from`.
+
