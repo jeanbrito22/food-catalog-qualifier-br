@@ -35,3 +35,14 @@ Nome com marca, limiar 0,88 e margem 0,05 (vars `embedding_*`).
 - O funil passa de 92,1% para 94,4% de cobertura e de 98,7% para 98,2% de precisão.
 - As amostras da sobra são pequenas: poucos itens mudam bastante a porcentagem.
 - Trocar o modelo ou a limpeza dos nomes exige calibrar de novo.
+
+## Comparação com o texto
+Cada método sozinho, sobre todos os itens, ignorando o código de barras (`scripts/avaliar_match.py`):
+
+| Método | Precisão | Cobertura | Metade de teste |
+| --- | --- | --- | --- |
+| Texto | 94,8% | 79,4% | 95,7% / 78,1% |
+| Embeddings | 95,9% | 60,3% | 96,2% / 59,5% |
+
+O texto cobre bem mais com precisão parecida, e é mais barato: a ordem do funil (ADR 0001) se mantém. Os
+métodos se complementam: 95 itens são acertados só pelos embeddings.

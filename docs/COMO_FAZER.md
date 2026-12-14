@@ -489,35 +489,44 @@ dbt build -s +int_match__similaridade --vars '{text_match_threshold: 0.6}'
 **Mini-exercício:** liste 10 itens empatados (`tied_candidates > 1`) com o nome do item e o do produto. Que
 informação desempataria?
 
-### 4. Medir a precisão dos degraus de código de barras e texto
+### 4. Medir a precisão do match
 
-Pré-requisito: `dbt build` feito (dentro de `catalog/`) e o `duckdb` do terminal fechado. Na raiz:
+Pré-requisitos: `dbt build` feito (dentro de `catalog/`), com os embeddings gerados (passo 5), e o `duckdb` do
+terminal fechado. Na raiz:
 
 ```bash
 python scripts/avaliar_match.py
 ```
 
-- Compara cada match com o gabarito (`data/raw/store_items_truth.parquet`), que só este script lê.
-- `--db` aponta outro banco; `--threshold` precisa ser igual ao `text_match_threshold` usado no build.
+- Compara os matches com o gabarito (`data/raw/store_items_truth.parquet`). Só este script e o de calibração o leem.
+- Lê limiares e margem do `dbt_project.yml`. `--db` aponta outro banco.
 
-Saída esperada:
+Saída esperada, parte 1 (cada método sozinho, sobre todos os 1.368 itens, sem usar o código de barras):
 
-| Degrau | Matches | Certos | Precisão | Cobertura |
+| Método | Matches | Certos | Precisão | Cobertura |
+| --- | --- | --- | --- | --- |
+| Texto | 1.086 | 1.029 | 94,8% | 79,4% |
+| Embeddings | 825 | 791 | 95,9% | 60,3% |
+
+Os dois acertam 696 itens; só o texto, 333; só os embeddings, 95; nenhum, 244.
+
+Parte 2 (o que está no `fct_itens_loja`):
+
+| Recorte | Matches | Certos | Precisão | Cobertura |
 | --- | --- | --- | --- | --- |
 | Código de barras | 917 | 917 | 100,0% | 67,0% |
 | Texto | 343 | 326 | 95,0% | 25,1% |
-| Funil | 1.260 | 1.243 | 98,7% | 92,1% |
-| Texto sem a regra de empate | 397 | 343 | 86,4% | 29,0% |
-| Só os empatados | 54 | 17 | 31,5% | 3,9% |
+| Embedding (confiança baixa) | 31 | 25 | 80,6% | 2,3% |
+| Confiança alta | 1.260 | 1.243 | 98,7% | 92,1% |
+| Funil completo | 1.291 | 1.268 | 98,2% | 94,4% |
 
-As duas últimas linhas não fazem parte do funil: mostram o que a regra de empate evita. A saída também traz a
-precisão na metade dos produtos que não escolheu o limiar (texto: 95,5% em 177 matches).
+A saída traz também os números da metade dos produtos que não participou da calibração (funil: 98,5% e 93,4%).
 
 Os 100% do código de barras refletem os dados gerados, em que o código errado sempre falha no dígito
 verificador. Em dados reais, um código válido do produto errado passaria.
 
-**Mini-exercício:** rode o build com `--vars '{text_match_threshold: 0.6}'`, avalie com `--threshold 0.6` e
-compare precisão e cobertura. Depois rode `dbt build` de novo para voltar a 0,4.
+**Mini-exercício:** escreva uma consulta que liste 10 itens do `fct_itens_loja` sem match e pense no que
+resolveria cada um.
 
 ### 5. Gerar os embeddings dos nomes
 

@@ -132,3 +132,7 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 
 **Dúvidas que ficaram**
 - Como revisar os matches de confiança baixa e gravar a correção como `manual`?
+
+**Resultado da avaliação**
+- Funil: 94,4% dos itens casados, com 98,2% de precisão (98,5% na metade de teste).
+- Sozinho, o texto cobre mais que os embeddings (79% × 60%), com precisão parecida; juntos se complementam.
