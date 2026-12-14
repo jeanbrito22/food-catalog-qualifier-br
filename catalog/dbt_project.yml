@@ -46,7 +46,7 @@ models:
 vars:
   # Score mínimo para aceitar um match por texto (ADR 0008).
   text_match_threshold: 0.4
-  # Match por embedding. Valores provisórios, a calibrar contra o gabarito (ADR 0009).
-  embedding_text_variant: name   # name ou name_brand
-  embedding_match_threshold: 0.8
-  embedding_match_margin: 0.02
+  # Match por embedding, calibrado com scripts/calibrar_embeddings.py (ADR 0009).
+  embedding_text_variant: name_brand   # name ou name_brand
+  embedding_match_threshold: 0.88
+  embedding_match_margin: 0.05

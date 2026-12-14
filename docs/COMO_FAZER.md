@@ -558,8 +558,7 @@ dbt build
 - Saída esperada: `Done. PASS=84 WARN=0 ERROR=0`.
 - `int_match__candidatos_embedding` (tabela) guarda o vizinho mais próximo de cada item, por cosseno, nas duas
   versões do texto. `int_match__embedding` fica com o que o código e o texto não resolveram.
-- Com os valores provisórios (só o nome, limiar 0,80, margem 0,02), casam 25 dos 108 itens que sobraram.
-  A calibração vem depois.
+- Com os valores calibrados (nome com marca, limiar 0,88, margem 0,05), casam 31 dos 108 itens que sobraram.
 - Os três valores estão em `dbt_project.yml` (`embedding_*`) e aceitam `--vars` para experimentar.
 
 **Erros comuns:**
@@ -567,4 +566,19 @@ dbt build
 
 **Mini-exercício:** mude `embedding_match_margin` para 0 com `--vars` e veja quantos itens a mais casam. Olhe
 alguns e decida se você aceitaria esses matches.
+
+### 7. Calibrar o limiar e a margem dos embeddings
+
+Pré-requisito: `dbt build` feito. Na raiz:
+
+```bash
+python scripts/calibrar_embeddings.py
+```
+
+- Escolhe os valores na metade de calibração dos produtos e mede nas duas metades. Os números estão no ADR 0009.
+- Saída esperada: `escolhido: limiar 0.88, margem 0.05` para `name_brand`.
+- O script não altera nada: copie os valores para as vars `embedding_*` do `dbt_project.yml` e rode `dbt build`.
+- `--min-precision 0.9` muda o critério.
+
+**Mini-exercício:** rode com `--min-precision 0.9` e veja quanto de cobertura se ganha na metade de teste.
 
