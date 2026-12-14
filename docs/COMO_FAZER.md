@@ -518,3 +518,32 @@ verificador. Em dados reais, um código válido do produto errado passaria.
 
 **Mini-exercício:** rode o build com `--vars '{text_match_threshold: 0.6}'`, avalie com `--threshold 0.6` e
 compare precisão e cobertura. Depois rode `dbt build` de novo para voltar a 0,4.
+
+### 5. Gerar os embeddings dos nomes
+
+Pré-requisitos: `pip install -r requirements.txt` (baixa o PyTorch) e, no Windows, o Visual C++ Redistributable
+x64 atualizado (https://aka.ms/vs/17/release/vc_redist.x64.exe). Na ordem:
+
+```bash
+cd catalog
+dbt build -s +dim_produto_canonico +int_lojas__itens   # o que o script lê
+cd ..
+python scripts/gerar_embeddings.py                     # grava data/raw/name_embeddings.parquet
+cd catalog
+dbt build                                              # agora com os testes dos vetores
+```
+
+- Saída do script: `4587 textos, vetores de 384 dimensões em data/raw/name_embeddings.parquet`.
+- Na primeira execução ele baixa o modelo (algumas centenas de MB) para `~/.cache/huggingface`.
+- O modelo e a versão ficam em `scripts/config/embeddings.yml`.
+- Rode de novo sempre que os nomes mudarem (nova carga ou mudança nas regras de limpeza).
+
+**Erros comuns:**
+- `OSError: [WinError 126] ... torch\lib\shm.dll`: Visual C++ Redistributable antigo. Atualize pelo link acima.
+  Aconteceu com a versão 14.36; a 14.44 funcionou.
+- `dbt build` reclama que não achou `name_embeddings.parquet`: falta rodar o script.
+- Avisos sobre `HF_TOKEN` e `symlinks`: podem ser ignorados.
+
+**Mini-exercício:** no `duckdb`, calcule `list_cosine_similarity` entre os vetores de dois nomes do mesmo
+produto e de dois produtos diferentes (`from '../data/raw/name_embeddings.parquet'`) e compare.
+

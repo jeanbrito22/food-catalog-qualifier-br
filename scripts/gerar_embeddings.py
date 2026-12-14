@@ -6,6 +6,7 @@ Uso, na raiz: python scripts/gerar_embeddings.py
 """
 
 import argparse
+import os
 from pathlib import Path
 
 import duckdb
@@ -40,8 +41,12 @@ def main():
     args = parser.parse_args()
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
 
+    db = args.db.resolve()
+
+    # As views leem "../data/raw/...", caminho relativo à pasta catalog/.
+    os.chdir(ROOT / "catalog")
     # Fecha a conexão antes de codificar, para não segurar o arquivo do banco à toa.
-    with duckdb.connect(str(args.db), read_only=True) as con:
+    with duckdb.connect(str(db), read_only=True) as con:
         texts = [row[0] for row in con.execute(TEXTS).fetchall()]
 
     model = SentenceTransformer(config["model"], revision=config["revision"], device="cpu")
