@@ -117,3 +117,18 @@ Uma entrada por sessão: data, o que foi feito, conceitos novos (explicados em u
 
 **Dúvidas que ficaram**
 - Que informação desempata os 54 itens: marca ou embeddings?
+
+## 2026-12-14 — Etapa 4 (gold), embeddings e tabelas finais
+
+**O que foi feito**
+- Embeddings locais, match por vetor calibrado (ADR 0009), mapeamento versionado, fato e contratos.
+- Embeddings ficam no funil, marcados como confiança baixa. O `vss` ficou para o fim da etapa.
+
+**Conceitos novos**
+- **Embedding e cosseno:** o nome vira um vetor, e o cosseno mede a proximidade entre dois.
+- **Margem:** distância entre o primeiro e o segundo colocado; pequena significa dúvida.
+- **Snapshot (SCD tipo 2):** guarda as versões de uma linha com o período de validade.
+- **Contrato de modelo:** colunas e tipos declarados e conferidos na construção da tabela.
+
+**Dúvidas que ficaram**
+- Como revisar os matches de confiança baixa e gravar a correção como `manual`?

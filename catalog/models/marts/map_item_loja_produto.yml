@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: map_item_loja_produto
+    config:
+      contract:
+        enforced: true
     description: >
       Mapeamento versionado de item de loja para produto canônico. Para o estado atual, filtre is_current.
     data_tests:
@@ -12,19 +15,23 @@ models:
             where: "is_current"
     columns:
       - name: mapping_id
+        data_type: "varchar"
         description: Chave da versão (item e início da validade).
         data_tests:
           - unique
           - not_null
       - name: store_id
+        data_type: "varchar"
         description: ID da loja fictícia.
         data_tests:
           - not_null
       - name: store_item_id
+        data_type: "varchar"
         description: ID do item dentro da loja.
         data_tests:
           - not_null
       - name: product_id
+        data_type: "varchar"
         description: ID do produto canônico.
         data_tests:
           - not_null
@@ -33,16 +40,19 @@ models:
                 to: ref('dim_produto_canonico')
                 field: product_id
       - name: match_method
+        data_type: "varchar"
         description: ean, similarity ou embedding.
         data_tests:
           - accepted_values:
               arguments:
                 values: ["ean", "similarity", "embedding"]
       - name: match_score
+        data_type: "decimal(5,4)"
         description: Score do método, de 0 a 1.
         data_tests:
           - not_null
       - name: match_confidence
+        data_type: "varchar"
         description: low para embedding, high para ean e similarity.
         data_tests:
           - not_null
@@ -50,12 +60,15 @@ models:
               arguments:
                 values: ["high", "low"]
       - name: valid_from
+        data_type: "timestamp"
         description: Quando esta versão passou a valer.
         data_tests:
           - not_null
       - name: valid_to
+        data_type: "timestamp"
         description: Quando deixou de valer. Nulo na versão atual.
       - name: is_current
+        data_type: "boolean"
         description: Se é a versão em vigor.
         data_tests:
           - not_null

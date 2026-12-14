@@ -2,24 +2,31 @@ version: 2
 
 models:
   - name: fct_itens_loja
+    config:
+      contract:
+        enforced: true
     description: >
       Fato com um item de loja por linha, com preço e o produto canônico atual. Itens sem match ficam com
       product_id nulo e is_matched falso.
     columns:
       - name: item_key
+        data_type: "varchar"
         description: Chave do item (hash de loja e item).
         data_tests:
           - unique
           - not_null
       - name: store_id
+        data_type: "varchar"
         description: ID da loja fictícia.
         data_tests:
           - not_null
       - name: store_item_id
+        data_type: "varchar"
         description: ID do item dentro da loja.
         data_tests:
           - not_null
       - name: product_id
+        data_type: "varchar"
         description: Produto canônico. Nulo quando não houve match.
         data_tests:
           - relationships:
@@ -27,20 +34,26 @@ models:
                 to: ref('dim_produto_canonico')
                 field: product_id
       - name: item_name_raw
+        data_type: "varchar"
         description: Nome como a loja cadastrou.
       - name: price
+        data_type: "decimal(10,2)"
         description: Preço em reais.
         data_tests:
           - not_null
       - name: updated_at
+        data_type: "timestamp"
         description: Data e hora do envio mais recente do item.
         data_tests:
           - not_null
       - name: match_method
+        data_type: "varchar"
         description: ean, similarity ou embedding. Nulo sem match.
       - name: match_confidence
+        data_type: "varchar"
         description: high ou low. Nulo sem match.
       - name: is_matched
+        data_type: "boolean"
         description: Se o item está ligado a um produto.
         data_tests:
           - not_null

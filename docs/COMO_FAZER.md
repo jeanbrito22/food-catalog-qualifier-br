@@ -627,3 +627,22 @@ dbt build -s +fct_itens_loja
 **Mini-exercício:** calcule o preço médio por produto usando só os matches de confiança alta, juntando com
 `dim_produto_canonico` para mostrar o nome. Compare com o resultado usando todos.
 
+### 10. Contratos da gold
+
+`dim_produto_canonico`, `map_item_loja_produto` e `fct_itens_loja` têm `contract: enforced: true` no `.yml`,
+com o `data_type` de cada coluna. Antes de criar a tabela, o dbt compara o que o SQL devolve com o declarado.
+
+```bash
+cd catalog
+dbt build --select tag:gold
+```
+
+**Erros comuns:**
+- `This model has an enforced contract that failed`: a tabela mostrada no erro diz qual coluna diverge
+  (tipo, nome ou quantidade). Se a mudança foi proposital, atualize o `.yml`; se não, corrija o SQL.
+- Coluna nova no SQL sem entrada no `.yml` também falha.
+
+Para descobrir o tipo de uma coluna: `describe fct_itens_loja;` no `duckdb`.
+
+**Mini-exercício:** troque o `data_type` de `price` para `integer`, rode `dbt build -s fct_itens_loja`, leia o erro
+e desfaça com `git checkout -- models/marts/fct_itens_loja.yml`.
